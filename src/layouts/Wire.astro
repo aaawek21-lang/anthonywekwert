@@ -1,0 +1,206 @@
+---
+// Shell for the new home and about pages (still at /wireframe while you review).
+// Palette and type from the Personal Brand Guidelines PDF:
+//   navy #112D4E, blue #3F72AF, pale #DBE2EF, white #F9F7F7.
+// Inter Tight stands in for Neue Haas Grotesk (paid) until it's licensed.
+// Blue is text only on white (4.6:1). On pale or navy it's a fill, never small text.
+import { site } from '../data/site';
+interface Props { title: string; page: 'home' | 'about'; description: string }
+const { title, page, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#112D4E" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <title>{title}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="wrap nav__in">
+      <a class="nav__mark" href="/wireframe">Anthony Wekwert</a>
+      <nav class="nav__links" aria-label="Main">
+        <a href="/wireframe#work" aria-current={page === 'home' ? 'page' : undefined}>Work</a>
+        <a href="/wireframe/about" aria-current={page === 'about' ? 'page' : undefined}>About</a>
+        {site.resume && <a href={site.resume}>Resume</a>}
+        <a class="btn btn--sm" href="#contact">Get in touch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer id="contact" class="close g-navy" aria-labelledby="ct-h">
+    <div class="wrap ct">
+      <div class="ct__top">
+        <h2 id="ct-h" class="t-h2">Hiring for May 2027?</h2>
+        <p class="t-lead">I'm looking for full-time design and art direction roles.</p>
+      </div>
+      <div class="ct__mid">
+        <p class="ct__big" aria-hidden="true">Let's talk</p>
+        <a class="ct__mail link" href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+      <div class="ct__foot">
+        {site.linkedin && <a class="link" href={site.linkedin}>LinkedIn</a>}
+        {site.instagram && <a class="link" href={site.instagram}>Instagram {site.instagramHandle}</a>}
+        {site.resume && <a class="link" href={site.resume}>Resume (PDF)</a>}
+        <span class="ct__end">© 2026 Anthony Wekwert</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Rotating title in the hero. Rests on the first word under reduced motion.
+    const el = document.querySelector<HTMLElement>('[data-rotate]');
+    if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const words = (el.dataset.rotate || '').split('|');
+      let i = 0;
+      setInterval(() => {
+        el.classList.add('is-out');
+        setTimeout(() => {
+          i = (i + 1) % words.length;
+          el.textContent = words[i];
+          el.classList.remove('is-out');
+        }, 260);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
+
+<style is:global>
+  :root {
+    --navy: #112D4E; --blue: #3F72AF; --pale: #DBE2EF; --white: #F9F7F7;
+    --edge: min(1200px, 100% - 96px);
+    /* Pull an element out to the right screen edge. vw only, so it means the same thing in any box. */
+    --bleed: calc((100vw - min(1200px, 100vw - 96px)) / -2);
+    --sans: "Inter Tight", "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--white); color: var(--navy); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  h1, h2, h3, p, ul { margin: 0; }
+  img { display: block; max-width: 100%; }
+
+  .wrap { width: var(--edge); margin-inline: auto; }
+
+  .skip { position: absolute; left: 16px; top: -60px; z-index: 20; background: var(--white); color: var(--navy); padding: 10px 14px; font-weight: 600; }
+  .skip:focus { top: 12px; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .g-navy :focus-visible, .g-blue :focus-visible, .nav :focus-visible { outline-color: var(--white); }
+
+  /* Grounds: four colours from the PDF, flat */
+  .g-navy  { background: var(--navy);  color: var(--white); --soft: rgba(249,247,247,.72); --rule: rgba(249,247,247,.2); }
+  .g-blue  { background: var(--blue);  color: var(--white); --soft: var(--white); --rule: rgba(249,247,247,.35); }
+  .g-light { background: var(--white); color: var(--navy);  --soft: rgba(17,45,78,.72); --rule: rgba(17,45,78,.14); }
+  .g-pale  { background: var(--pale);  color: var(--navy);  --soft: rgba(17,45,78,.78); --rule: rgba(17,45,78,.18); }
+
+  /* Nav */
+  .nav { position: fixed; inset: 0 0 auto; height: 72px; background: var(--navy); color: var(--white); z-index: 10; }
+  .nav__in { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .nav__mark { font-weight: 700; text-decoration: none; font-size: 18px; letter-spacing: -0.02em; }
+  .nav__links { display: flex; gap: 28px; align-items: center; font-size: 15px; }
+  .nav__links a:not(.btn) { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; padding: 4px 0; transition: background-size .3s var(--ease); }
+  .nav__links a:not(.btn):hover, .nav__links a[aria-current] { background-size: 100% 1.5px; }
+
+  /* One section per screen */
+  main > section, .close { position: relative; height: 100svh; padding: 120px 0 72px; overflow: clip; }
+  main > section > .wrap, .close > .wrap { height: 100%; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+  .full { height: 100%; }
+
+  /* Type: one face, three weights */
+  .t-giant { font-size: clamp(72px, 10.5vw, 168px); line-height: .88; font-weight: 800; letter-spacing: -0.05em; }
+  .t-h2 { font-size: clamp(36px, 4vw, 56px); line-height: 1; font-weight: 700; letter-spacing: -0.035em; }
+  .t-h3 { font-size: 20px; line-height: 1.15; font-weight: 700; letter-spacing: -0.015em; }
+  .t-lead { font-size: 20px; line-height: 1.4; font-weight: 400; max-width: 34ch; }
+  .t-body { font-size: 16px; line-height: 1.55; max-width: 42ch; color: var(--soft); }
+  .t-small { font-size: 14px; line-height: 1.4; color: var(--soft); }
+  .t-tag { font-size: 14px; font-weight: 600; letter-spacing: -0.005em; }
+  .t-light { font-weight: 300; }
+
+  /* Pictures: zoom inside the frame on hover when linked */
+  .pic { position: relative; overflow: hidden; background: var(--pale); min-height: 0; }
+  .g-pale .pic { background: var(--white); }
+  .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+  a.pic:hover img, a:hover > .pic img { transform: scale(1.03); }
+
+  /* Buttons: blue fill on light grounds, white fill on dark ones */
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; background: var(--blue); color: var(--white); text-decoration: none; font-weight: 600; font-size: 15px; transition: transform .2s var(--ease), background-color .2s; }
+  .btn:hover { transform: translateY(-2px); background: var(--navy); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .g-navy .btn, .g-blue .btn, .nav .btn { background: var(--white); color: var(--navy); }
+  .g-navy .btn:hover, .g-blue .btn:hover, .nav .btn:hover { background: var(--pale); }
+  .btn--ghost, .g-navy .btn--ghost, .g-blue .btn--ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .btn--ghost:hover, .g-navy .btn--ghost:hover, .g-blue .btn--ghost:hover { background: transparent; }
+  .btn--sm { height: 40px; padding: 0 16px; font-size: 14px; }
+  .btn .arr { transition: transform .2s var(--ease); }
+  .btn:hover .arr { transform: translateX(3px); }
+
+  /* Text links: underline draws in */
+  .link { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat; transition: background-size .3s var(--ease); padding-bottom: 2px; }
+  .link:hover { background-size: 0 1.5px; background-position: 100% 100%; }
+
+  /* Spec rows, from the resume: name left, date right */
+  .rows { list-style: none; padding: 0; border-top: 1.5px solid currentColor; }
+  .rows li { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .rows b { font-size: 16px; font-weight: 600; }
+  .rows .when { font-size: 14px; color: var(--soft); text-align: right; }
+  .rows .detail { grid-column: 1; font-size: 14px; color: var(--soft); }
+
+  /* Hero entrance: once, on load */
+  [data-enter] > * { animation: rise .8s var(--ease) both; }
+  [data-enter] > *:nth-child(2) { animation-delay: .12s; }
+  [data-enter] > *:nth-child(3) { animation-delay: .24s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  [data-rotate] { display: inline-block; transition: opacity .26s, transform .26s var(--ease); }
+  [data-rotate].is-out { opacity: 0; transform: translateY(-8px); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* Close */
+  .ct { display: flex; flex-direction: column; justify-content: space-between; }
+  .ct__top .t-lead { margin-top: 12px; color: var(--soft); }
+  .ct__mid { display: flex; flex-direction: column; gap: 24px; }
+  .ct__big { font-size: clamp(96px, 16vw, 260px); line-height: .85; font-weight: 800; letter-spacing: -0.055em; white-space: nowrap; }
+  .ct__mail { font-size: clamp(22px, 2.6vw, 36px); font-weight: 600; letter-spacing: -0.02em; align-self: flex-start; }
+  .ct__foot { display: flex; gap: 28px; border-top: 1px solid var(--rule); padding-top: 16px; font-size: 14px; }
+  .ct__end { margin-left: auto; color: var(--soft); }
+
+  /* Tablet */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    :root { --edge: calc(100% - 96px); }
+  }
+
+  /* Phone */
+  @media (max-width: 767px) {
+    :root { --edge: calc(100% - 40px); }
+    .nav__links a:not(.btn) { display: none; }
+    main > section, .close { height: auto; min-height: 100svh; padding: 104px 0 56px; }
+    .grid { grid-template-columns: 1fr; gap: 20px; }
+    .grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+    .full { height: auto; }
+    .btn { flex: none; width: 100%; justify-content: center; }
+    .nav .btn { width: auto; height: 44px; }
+    .nav__mark { padding: 11px 0; }
+    .ct__mail { padding: 11px 0; background-origin: content-box; background-clip: content-box; }
+    .ct { gap: 48px; }
+    .ct__big { font-size: 22vw; }
+    .ct__mail { font-size: 19px; }
+    .ct__foot { flex-wrap: wrap; gap: 14px 20px; }
+    .ct__foot a { padding: 14px 0; }
+    .ct__end { margin-left: 0; width: 100%; }
+  }
+</style>

@@ -16,7 +16,7 @@ export const site = {
 export const about = {
   is: [
     'From Roseville, Michigan',
-    'A junior in college',
+    'A senior in college',
     'A music enthusiast',
     '3-time Greek school dropout',
     'A cheese hater',

@@ -9,6 +9,12 @@
         "value": "host grotesk",
         "createdAt": "2026-11-23T17:57:43.623Z",
         "reason": "user confirmed: Anthony chose 'Let the skill deal it' for fonts on the tasteskill redesign; tasteskill dealt Host Grotesk"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "inter tight",
+        "createdAt": "2026-11-28T21:33:37.475Z",
+        "reason": "user confirmed Neue Haas Grotesk with a free close match (Nov 28 2026); DESIGN.md is stale per HANDOFF.md"
       }
     ]
   }

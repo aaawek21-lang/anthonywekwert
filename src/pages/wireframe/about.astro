@@ -1,0 +1,107 @@
+---
+// New about page. Three screens plus the shared close.
+// Blue hero with "Who am I?" set huge comes from slide 2 of the brand guidelines PDF.
+import Wire from '../../layouts/Wire.astro';
+import { about, site } from '../../data/site';
+import { workImage } from '../../lib/images';
+import { pic } from '../../lib/pic';
+import street from '../../assets/about/anthony-street.jpg';
+
+const me = await pic(street, [480, 800, 1200, 1600]);
+const flyer = await pic(workImage('/work/design-studies/halloween-flyer.jpg'), [400, 800, 1170]);
+const resume = about.sections.filter((s) => s.heading !== 'Hobbies');
+const hobbies = about.sections.find((s) => s.heading === 'Hobbies')!.items;
+const harpers = about.sections.find((s) => s.heading === 'Experience')!.items.find((i) => i.name.startsWith('Harper'))!;
+---
+<Wire title="About Anthony Wekwert" page="about"
+  description="About Anthony Wekwert: Creative Advertising senior at Michigan State, brand designer, Addy winner and DJ at Harper's Brew and Pub.">
+
+  <!-- 01 Hero -->
+  <section class="g-blue" aria-labelledby="hero-h">
+    <div class="wrap grid full">
+      <div class="ah__text" data-enter>
+        <h1 id="hero-h" class="t-giant">Who<br />am I?</h1>
+        <div class="ah__bio">
+          <p class="t-lead">I'm Anthony Wekwert, a senior in Creative Advertising at Michigan State.</p>
+          <p class="t-body">Outside class I DJ, make music, go to the gym, camp and listen to a lot of podcasts. I'm from Roseville, Michigan.</p>
+        </div>
+      </div>
+      <div class="pic ah__img">
+        <img src={me.src} srcset={me.srcset} sizes="(max-width: 767px) 100vw, 45vw" width={me.width} height={me.height} alt="Anthony Wekwert on a city street" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 Resume -->
+  <section class="g-pale" aria-labelledby="cv-h">
+    <div class="wrap cv full">
+      <div class="cv__head">
+        <h2 id="cv-h" class="t-h2">School, work and awards</h2>
+        {site.resume && <a class="btn" href={site.resume}>Download my resume <span class="arr" aria-hidden="true">↓</span></a>}
+      </div>
+      <div class="cv__cols">
+        {resume.map((s) => (
+          <div>
+            <h3 class="t-h3 cv__h">{s.heading}</h3>
+            <ul class="rows">
+              {s.items.map((i) => (
+                <li><b>{i.name}</b><span class="when">{i.when}</span>{i.detail && <span class="detail">{i.detail}</span>}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div>
+          <h3 class="t-h3 cv__h">Also</h3>
+          <ul class="rows">
+            {about.is.filter((x) => !x.includes('college')).map((x) => <li><b>{x}</b></li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Music -->
+  <section class="g-light" aria-labelledby="mu-h">
+    <div class="wrap grid full">
+      <div class="mu__text">
+        <h2 id="mu-h" class="t-h2">After hours: <span class="t-light">DJing and production</span></h2>
+        <p class="mu__big" aria-hidden="true">Minimal<br />deep tech</p>
+        <ul class="rows">
+          <li><b>{harpers.name}</b><span class="when">{harpers.when}</span><span class="detail">{harpers.detail}, East Lansing</span></li>
+          <li><b>Producing</b><span class="when">At home</span><span class="detail">{hobbies.find((h) => h.name.startsWith('Producing'))?.name}</span></li>
+          <li><b>Also into</b><span class="when"></span><span class="detail">{hobbies.filter((h) => !h.name.startsWith('Producing')).map((h) => h.name).join(', ')}</span></li>
+        </ul>
+      </div>
+      <div class="pic mu__img">
+        <img src={flyer.src} srcset={flyer.srcset} sizes="(max-width: 767px) 100vw, 40vw" width={flyer.width} height={flyer.height} alt="Midnight Manor party flyer for Alpha Sigma Phi" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+</Wire>
+
+<style>
+  .ah__text { grid-column: 1 / 8; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+  .ah__bio { display: flex; flex-direction: column; gap: 16px; }
+  .ah__img { grid-column: 8 / 13; margin-right: var(--bleed); }
+  .ah__img img { object-position: 62% 72%; }
+
+  .cv { display: flex; flex-direction: column; gap: 72px; }
+  .cv__head { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+  .cv__cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .cv__h { margin-bottom: 14px; }
+
+  .mu__text { grid-column: 1 / 8; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+  .mu__big { font-size: clamp(64px, 8.5vw, 136px); line-height: .88; font-weight: 800; letter-spacing: -0.05em; color: var(--blue); }
+  .mu__img { grid-column: 9 / 13; }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .cv__cols { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 767px) {
+    .ah__img { margin-right: 0; aspect-ratio: 4 / 5; }
+    .cv__head { flex-direction: column; align-items: stretch; }
+    .cv__cols { grid-template-columns: 1fr; gap: 32px; }
+    .mu__img { aspect-ratio: 1170 / 1600; }
+  }
+</style>
