@@ -1,6 +1,6 @@
 ---
 // New about page. Three screens plus the shared close.
-// Blue hero with "Who am I?" set huge comes from slide 2 of the brand guidelines PDF.
+// "Who am I?" set huge comes from slide 2 of the brand guidelines PDF; the ground is pale, not the slide's full blue, to keep the page quiet.
 import Wire from '../../layouts/Wire.astro';
 import { about, site } from '../../data/site';
 import { workImage } from '../../lib/images';
@@ -17,7 +17,7 @@ const harpers = about.sections.find((s) => s.heading === 'Experience')!.items.fi
   description="About Anthony Wekwert: Creative Advertising senior at Michigan State, brand designer, Addy winner and DJ at Harper's Brew and Pub.">
 
   <!-- 01 Hero -->
-  <section class="g-blue" aria-labelledby="hero-h">
+  <section class="g-pale" aria-labelledby="hero-h">
     <div class="wrap grid full">
       <div class="ah__text" data-enter>
         <h1 id="hero-h" class="t-giant">Who<br />am I?</h1>
@@ -33,11 +33,11 @@ const harpers = about.sections.find((s) => s.heading === 'Experience')!.items.fi
   </section>
 
   <!-- 02 Resume -->
-  <section class="g-pale" aria-labelledby="cv-h">
+  <section class="g-light" aria-labelledby="cv-h">
     <div class="wrap cv full">
       <div class="cv__head">
         <h2 id="cv-h" class="t-h2">School, work and awards</h2>
-        {site.resume && <a class="btn" href={site.resume}>Download my resume <span class="arr" aria-hidden="true">↓</span></a>}
+        {site.resume && <a class="btn" href={site.resume}>Download my resume</a>}
       </div>
       <div class="cv__cols">
         {resume.map((s) => (
@@ -92,7 +92,7 @@ const harpers = about.sections.find((s) => s.heading === 'Experience')!.items.fi
   .cv__h { margin-bottom: 14px; }
 
   .mu__text { grid-column: 1 / 8; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
-  .mu__big { font-size: clamp(64px, 8.5vw, 136px); line-height: .88; font-weight: 800; letter-spacing: -0.05em; color: var(--blue); }
+  .mu__big { font-size: clamp(56px, 7vw, 112px); line-height: .92; font-weight: 300; letter-spacing: -0.04em; }
   .mu__img { grid-column: 9 / 13; }
 
   @media (min-width: 768px) and (max-width: 1023px) {

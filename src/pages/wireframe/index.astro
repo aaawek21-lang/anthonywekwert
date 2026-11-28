@@ -43,16 +43,13 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
   <section class="g-navy" aria-labelledby="hero-h">
     <div class="wrap grid full">
       <div class="hero__text" data-enter>
-        <div class="hero__top">
-          <p class="t-small">Hi, I'm</p>
-          <p class="t-small hero__meta">East Lansing, MI<br />Open to work May 2027</p>
-        </div>
+        <p class="t-small hero__meta">East Lansing, MI<br />Open to work May 2027</p>
         <h1 id="hero-h" class="t-giant">Anthony<br />Wekwert</h1>
         <div>
-          <p class="t-lead">I'm a <span class="hero__role" data-rotate="brand designer|art director|DJ">brand designer</span>, finishing Creative Advertising at Michigan State.</p>
+          <p class="t-lead">Hi. I'm a <span class="hero__role" data-rotate="brand designer|art director|DJ">brand designer</span>, finishing Creative Advertising at Michigan State.</p>
           <p class="t-small hero__fact">Silver and Bronze Addy winner, 2026</p>
           <div class="btns">
-            <a class="btn" href="#work">See the work <span class="arr" aria-hidden="true">↓</span></a>
+            <a class="btn" href="#work">See the work</a>
             <a class="btn btn--ghost" href="/wireframe/about">About me</a>
           </div>
         </div>
@@ -70,7 +67,6 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
         <img src={vlLead.src} srcset={vlLead.srcset} sizes="(max-width: 767px) 100vw, 66vw" width={vlLead.width} height={vlLead.height} alt="" loading="lazy" />
       </a>
       <div class="spec" style="grid-column: 9 / 13;">
-        <p class="t-tag">01 / {vl.discipline}</p>
         <h2 id="vl-h" class="t-h2">{vl.title}</h2>
         <p class="t-body">{vl.kind}. {vl.summary}</p>
         <ul class="rows">
@@ -78,22 +74,21 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
           {vl.tools && <li><b>Tools</b><span class="when">{vl.tools}</span></li>}
           {vl.year && <li><b>Year</b><span class="when">{vl.year}</span></li>}
         </ul>
-        <a class="btn" href={`/work/${vl.slug}`}>See Vita Lenta <span class="arr" aria-hidden="true">→</span></a>
+        <a class="link more" href={`/work/${vl.slug}`}>See Vita Lenta</a>
       </div>
     </div>
   </section>
 
   <!-- 03 Twisted Toonz -->
-  <section class="g-pale" aria-labelledby="tt-h">
+  <section class="g-light" aria-labelledby="tt-h">
     <div class="wrap tt full">
       <div class="grid">
         <div style="grid-column: 1 / 7;">
-          <p class="t-tag">02 / {tt.discipline}</p>
-          <h2 id="tt-h" class="t-h2 tt__h">{tt.title}</h2>
+          <h2 id="tt-h" class="t-h2">{tt.title}</h2>
         </div>
         <div style="grid-column: 7 / 13;" class="tt__side">
           <p class="t-body">{tt.kind}. {tt.summary}</p>
-          <a class="btn" href={`/work/${tt.slug}`}>See Twisted Toonz <span class="arr" aria-hidden="true">→</span></a>
+          <a class="link more" href={`/work/${tt.slug}`}>See Twisted Toonz</a>
         </div>
       </div>
       <div class="grid tt__row">
@@ -110,9 +105,9 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
   <section class="g-light" aria-labelledby="lu-h">
     <div class="wrap lu full">
       <div class="lu__head">
-        <div><p class="t-tag">03 / {lu.discipline}</p><h2 id="lu-h" class="t-h2 tt__h">{lu.title}</h2></div>
+        <h2 id="lu-h" class="t-h2">{lu.title}</h2>
         <p class="t-body">{lu.summary}</p>
-        <a class="btn" href={`/work/${lu.slug}`}>See Lumina <span class="arr" aria-hidden="true">→</span></a>
+        <a class="link more" href={`/work/${lu.slug}`}>See Lumina</a>
       </div>
       <a class="pic lu__map" href={`/work/${lu.slug}`} tabindex="-1">
         <img src={map.src} srcset={map.srcset} sizes="(max-width: 767px) 100vw, 1200px" width={map.width} height={map.height} alt={lu.imageAlt} loading="lazy" />
@@ -126,7 +121,7 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
       <div class="st__head">
         <h2 id="st-h" class="t-h2">Studies and photos</h2>
         <p class="t-body">Logos, posters and flyers from the past year, plus shots from my Canon.</p>
-        <a class="btn" href={`/work/${ds.slug}`}>See them all <span class="arr" aria-hidden="true">→</span></a>
+        <a class="link more" href={`/work/${ds.slug}`}>See all studies</a>
       </div>
       <div class="st__grid">
         {studies.map((s, i) => (
@@ -152,7 +147,7 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
             <li><b>{i.name}</b><span class="when">{i.when}</span><span class="detail">{i.detail}</span></li>
           ))}
         </ul>
-        <a class="btn btn--ghost" href="/wireframe/about">More about me</a>
+        <a class="link more" href="/wireframe/about">More about me</a>
       </div>
     </div>
   </section>
@@ -161,9 +156,8 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
 
 <style>
   .hero__text { grid-column: 1 / 8; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
-  .hero__top { display: flex; justify-content: space-between; }
-  .hero__meta { text-align: right; }
-  .hero__role { font-weight: 700; color: var(--white); box-shadow: inset 0 -4px 0 var(--blue); }
+  .hero__meta { align-self: flex-end; text-align: right; }
+  .hero__role { font-weight: 500; box-shadow: inset 0 -2px 0 var(--blue); }
   .hero__fact { margin: 12px 0 28px; }
   .hero__img { grid-column: 8 / 13; margin-right: var(--bleed); }
 
@@ -171,14 +165,13 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
   .spec .rows { align-self: stretch; }
 
   .tt { display: flex; flex-direction: column; gap: 40px; }
-  .tt__h { margin-top: 8px; }
   .tt__side { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 16px; }
   .tt__row { flex: 1; min-height: 0; }
 
   .lu { display: flex; flex-direction: column; gap: 32px; }
   .lu__head { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; align-items: end; }
   .lu__map { flex: 1; background: transparent; }
-  .lu__map img { object-fit: contain; }
+  .lu__map img { object-fit: contain; object-position: left center; }
 
   .st { display: flex; flex-direction: column; gap: 32px; }
   .st__head { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; align-items: end; }
@@ -192,7 +185,6 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
 
   @media (max-width: 767px) {
     .hero__img { margin-right: 0; aspect-ratio: 4 / 3; }
-    .hero__top { margin-bottom: 8px; }
     .pic { aspect-ratio: 4 / 3; }
     .tt__row { flex: none; }
     .lu__head, .st__head { grid-template-columns: 1fr; }
