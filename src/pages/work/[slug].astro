@@ -19,37 +19,56 @@ interface Props {
 const { project, index } = Astro.props;
 const next = projects[(index + 1) % projects.length]!;
 
-// Headings for each group of four images.
-const TITLES: Record<string, string[]> = {
-  'vita-lenta': ['Brand slides'],
-  'twisted-toonz': ['Cans and labels'],
-  'design-studies': ['Logos, posters and flyers', 'Photographs', 'A study and more photographs'],
+// Image groups: a heading and how many gallery images it takes, in order.
+// A project not listed here gets groups of four headed "More images".
+// A group of one (the Lumina map) gets the full width of its screen.
+const GROUPS: Record<string, { title: string; count: number }[]> = {
+  'vita-lenta': [{ title: 'Brand slides', count: 4 }],
+  'twisted-toonz': [{ title: 'Cans and labels', count: 4 }],
+  'design-studies': [
+    { title: 'Logos, posters and flyers', count: 4 },
+    { title: 'Lumina transit map', count: 1 },
+    { title: 'Photographs', count: 4 },
+    { title: 'A study and more photographs', count: 4 },
+  ],
 };
 type Pic = Awaited<ReturnType<typeof pic>>;
 // Wide groups (slides, cans) show at their own shape with no panel; tall ones (posters, photos)
 // sit whole on pale panels. A wide group takes one screen if it fits at 85% size or more, else two.
 // Numbers are for 1440x900: a 588px column, 708px of content, about 90px for the heading.
-const groups: { title: string; shots: (Shot & { img: Pic })[]; wide: boolean; h: 1 | 2 }[] = [];
-for (let g = 0; g * 4 < project.gallery.length; g++) {
+const plan = [...(GROUPS[project.slug] || [])];
+let planned = plan.reduce((a, b) => a + b.count, 0);
+while (planned < project.gallery.length) {
+  plan.push({ title: 'More images', count: 4 });
+  planned += 4;
+}
+const groups: { title: string; shots: (Shot & { img: Pic })[]; wide: boolean; solo: boolean; h: 1 | 2 }[] = [];
+let at = 0;
+for (const { title, count } of plan) {
+  const slice = project.gallery.slice(at, at + count);
+  at += count;
+  if (!slice.length) continue;
+  const solo = slice.length === 1;
   const shots = await Promise.all(
-    project.gallery.slice(g * 4, g * 4 + 4).map(async (s) => ({ ...s, img: await pic(workImage(s.src), [480, 800, 1200]) })),
+    slice.map(async (s) => ({ ...s, img: await pic(workImage(s.src), solo ? [800, 1200, 1800] : [480, 800, 1200]) })),
   );
   const ratios = shots.map((s) => s.img.width / s.img.height);
   const wide = ratios.reduce((a, b) => a + b, 0) / ratios.length > 1.2;
   let h: 1 | 2 = 2;
-  if (wide) {
+  if (solo) h = 1;
+  else if (wide) {
     const rows: number[] = [];
     for (let i = 0; i < ratios.length; i += 2) rows.push(588 / Math.min(...ratios.slice(i, i + 2)));
     const room = 708 - 90 - 24 * (rows.length - 1);
     h = room / rows.reduce((a, b) => a + b, 0) >= 0.85 ? 1 : 2;
   }
-  groups.push({ title: (TITLES[project.slug] || [])[g] || 'More images', shots, wide, h });
+  groups.push({ title, shots, wide, solo, h });
 }
 
 // No cover yet (Design Studies): the hero shows the first four images as a small grid instead of an empty block.
 const cover = project.image ? await pic(workImage(project.image), [640, 960, 1280, 1600, 1800]) : null;
-// Picks by gallery position; Design Studies leads with the Jeep (img-2661).
-const MOSAIC: Record<string, number[]> = { 'design-studies': [4, 0, 2, 10] };
+// Picks by gallery position; Design Studies leads with the Jeep (img-2661, position 5).
+const MOSAIC: Record<string, number[]> = { 'design-studies': [5, 0, 2, 11] };
 const mosaic = cover
   ? []
   : await Promise.all(
@@ -106,7 +125,7 @@ const facts = [
 
   <!-- Images, four to a group -->
   {groups.map((g, gi) => (
-    <section class={`g-light gal${g.wide ? ' gal--wide' : ''}${g.wide && g.h === 2 ? ' gal--split' : ''}`} id={gi === 0 ? 'images' : `images-${gi + 1}`} style={`--h: ${g.h}`} aria-labelledby={`images-h-${gi}`}>
+    <section class={`g-light gal${g.wide ? ' gal--wide' : ''}${g.solo ? ' gal--solo' : ''}${g.wide && g.h === 2 ? ' gal--split' : ''}`} id={gi === 0 ? 'images' : `images-${gi + 1}`} style={`--h: ${g.h}`} aria-labelledby={`images-h-${gi}`}>
       <div class="wrap gal__in full">
         {/* A wide group on two screens shows one pair per screen, so no row is cut by the screen edge. */}
         {(g.wide && g.h === 2 ? [g.shots.slice(0, 2), g.shots.slice(2)] : [g.shots]).filter((x) => x.length).map((shots, si) => (
@@ -115,7 +134,7 @@ const facts = [
             <div class="gal__grid" style={`--rows: ${Math.ceil(shots.length / 2)}`}>
               {shots.map((s) => (
                 <figure class="gal__shot" style={`--ar: ${s.img.width} / ${s.img.height}`}>
-                  <img src={s.img.src} srcset={s.img.srcset} sizes="(max-width: 767px) 90vw, 45vw" width={s.img.width} height={s.img.height} alt={s.alt} loading="lazy" decoding="async" />
+                  <img src={s.img.src} srcset={s.img.srcset} sizes={g.solo ? '(max-width: 767px) 90vw, 85vw' : '(max-width: 767px) 90vw, 45vw'} width={s.img.width} height={s.img.height} alt={s.alt} loading="lazy" decoding="async" />
                 </figure>
               ))}
             </div>
@@ -168,6 +187,8 @@ const facts = [
   /* outer edges sit on the page edges; spare width goes to the middle gap */
   .gal--wide .gal__shot:nth-child(odd) img { object-position: left center; }
   .gal--wide .gal__shot:nth-child(even) img { object-position: right center; }
+  /* one image (the Lumina map): the full width, as big as the screen allows */
+  .gal--solo .gal__grid { grid-template-columns: 1fr; }
 
   .nx__text { grid-column: 1 / 6; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
   .nx__body { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }

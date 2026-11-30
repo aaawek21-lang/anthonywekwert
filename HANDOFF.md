@@ -35,10 +35,9 @@ Leave `.agents/`, `.claude/skills/` and `skills-lock.json` out. That's the 43 MB
   1. Navy hero: the name big, a rotating "brand designer / art director / DJ", and the Vita Lenta cover off the right edge.
   2. Vita Lenta.
   3. Twisted Toonz.
-  4. Lumina.
-  5. Studies and photos (giant type).
-  6. The "Who am I?" teaser.
-  7. The close.
+  4. Studies and photos (giant type).
+  5. The "Who am I?" teaser.
+  6. The close.
 - `src/pages/about.astro`, in order:
   1. Pale hero: "Who am I?" and the street photo.
   2. Resume, in 4 columns.
@@ -117,7 +116,7 @@ Leave `.agents/`, `.claude/skills/` and `skills-lock.json` out. That's the 43 MB
 1. Commit the work listed in section 1.
 2. Move `/work`, `/credits` and 404 onto `Wire.astro`. After that, check whether `Kit.astro` and the old kit files in `public/assets/` (`system.css`, `system.js`, `ui/`, `layout/`, `motion/`, `moments/pinned-chapters/`) are still used, and remove whatever isn't.
 3. **Resume screen:** half empty on desktop. Add a Skills column, or fold it into the about hero.
-4. **Lumina:** only the map exists, so its page is just a hero. It needs detail crops, the legend, the map in use.
+4. **Lumina:** done Nov 30. It's no longer its own project. The map is a full-width screen inside Design Studies ("Lumina transit map"), and the home page Lumina screen is gone.
 5. **The Jeep in the giant type** reads subtle because the photo is dark. The tiger would show through more clearly if he wants it bolder.
 6. **Docs:** `DESIGN.md` and `PRODUCT.md` still describe the old MuseoModerno, red and React Bits system. Run `/impeccable document`, or rewrite them.
 7. **Impeccable housekeeping:** it reported setup drift, which `/impeccable doctor` fixes, and an update to v4.11.1 (`npx impeccable update`). Neither has been run.

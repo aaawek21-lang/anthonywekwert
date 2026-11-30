@@ -1,4 +1,4 @@
-// Projects: three real projects and one catch-all (Design Studies, with the photography folded in).
+// Projects: two real projects and one catch-all (Design Studies, with Lumina and the photography folded in).
 // Titles, lines, context and tools are Anthony's own words from the old Cargo site.
 // Images live in src/assets/work/<slug>/ (Astro optimizes them); paths here are written as /work/...
 // Each entry gets a page at /work/<slug>.
@@ -69,20 +69,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: 'lumina',
-    title: 'Lumina',
-    kind: 'Transit network map',
-    discipline: 'Wayfinding',
-    summary: 'A transit map for the Lumina network: colored lines, stops and a legend that reads at a glance.',
-    context: 'Michigan State University',
-    tools: '',
-    year: '',
-    tone: 'deep',
-    image: '/work/lumina/cover.jpg',
-    imageAlt: 'Lumina Transit Network map with colored lines and a legend',
-    gallery: [],
-  },
-  {
     slug: 'design-studies',
     title: 'Design Studies',
     kind: 'Coursework and side work',
@@ -100,6 +86,7 @@ export const projects: Project[] = [
       { src: '/work/design-studies/sanuk.jpg', alt: 'Sanuk poster' },
       { src: '/work/design-studies/fall-26-rush.jpg', alt: 'Alpha Sigma Phi fall 2026 rush graphic' },
       { src: '/work/design-studies/halloween-flyer.jpg', alt: 'Halloween event flyer' },
+      { src: '/work/design-studies/lumina-map.jpg', alt: 'Lumina Transit Network map with colored lines and a legend' },
       { src: '/work/photography/img-2661.jpg', alt: 'Red Jeep Wrangler at dusk' },
       { src: '/work/photography/img-2455.jpg', alt: 'Flamingos' },
       { src: '/work/photography/img-2406.jpg', alt: 'Red tulips' },

@@ -11,7 +11,7 @@ const cards = await Promise.all(
 );
 ---
 
-<Kit title="Work: Anthony Wekwert, designer and art director" description="Vita Lenta, Twisted Toonz, Lumina and a year of design studies and photographs by Anthony Wekwert, Michigan State.">
+<Kit title="Work: Anthony Wekwert, designer and art director" description="Vita Lenta, Twisted Toonz and a year of design studies and photographs by Anthony Wekwert, Michigan State.">
   <style is:inline slot="head">
     /* page CSS: a card without a cover yet shows its title on the panel, the same size as a photograph */
     .tile__media .no-cover { position: absolute; inset: 0; display: flex; align-items: flex-end; }
@@ -27,7 +27,7 @@ const cards = await Promise.all(
     <div class="wrap">
       <div class="section-head">
         <h1 id="work-h">Work</h1>
-        <p>Three spec projects and a year of design studies and photographs.</p>
+        <p>Two spec projects and a year of design studies and photographs.</p>
       </div>
       <div class="grid">
         {cards.slice(0, 2).map(({ p, img }) => (
@@ -49,7 +49,7 @@ const cards = await Promise.all(
 
   <section class="section" id="more-work" aria-labelledby="more-h">
     <div class="wrap">
-      <div class="section-head"><h2 id="more-h">A map and the studies</h2></div>
+      <div class="section-head"><h2 id="more-h">The studies</h2></div>
       <div class="grid">
         {cards.slice(2).map(({ p, img }) => (
           <a class="tile tile--wide span-6" href={`/work/${p.slug}`}>

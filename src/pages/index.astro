@@ -1,5 +1,5 @@
 ---
-// New home page, styled from the brand guidelines PDF. Six screens plus the shared close.
+// New home page, styled from the brand guidelines PDF. Five screens plus the shared close.
 // Grounds alternate navy / white / pale so each project reads as its own screen.
 import Wire from '../layouts/Wire.astro';
 import { projects } from '../data/projects';
@@ -13,7 +13,6 @@ const img = (path: string, widths = [480, 800, 1200, 1600]) => pic(workImage(pat
 
 const vl = p['vita-lenta'];
 const tt = p['twisted-toonz'];
-const lu = p['lumina'];
 const ds = p['design-studies'];
 
 const hero = await img(vl.image);
@@ -23,7 +22,6 @@ const cans = await Promise.all([
   tt.gallery[0],
   tt.gallery[1],
 ].map(async (s) => ({ ...(await img(s.src, [400, 800])), alt: s.alt })));
-const map = await img(lu.image, [800, 1200, 1800]);
 // The Jeep shows through the giant "Studies and photos" type (moment: giant-type-pass).
 // It wants a mid-to-dark photo; the lower half is what shows.
 const jeep = await img('/work/photography/img-2661.jpg', [1600]);
@@ -96,32 +94,18 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
     </div>
   </section>
 
-  <!-- 04 Lumina -->
-  <section class="g-light" aria-labelledby="lu-h">
-    <div class="wrap lu full">
-      <div class="lu__head">
-        <h2 id="lu-h" class="t-h2">{lu.title}</h2>
-        <p class="t-body">{lu.summary}</p>
-        <a class="link more" href={`/work/${lu.slug}`}>See Lumina</a>
-      </div>
-      <a class="pic lu__map" href={`/work/${lu.slug}`} tabindex="-1">
-        <img src={map.src} srcset={map.srcset} sizes="(max-width: 767px) 100vw, 1200px" width={map.width} height={map.height} alt={lu.imageAlt} loading="lazy" />
-      </a>
-    </div>
-  </section>
-
-  <!-- 05 Studies and photos: giant type with the Jeep passing through the letters as you scroll -->
+  <!-- 04 Studies and photos: giant type with the Jeep passing through the letters as you scroll -->
   <section class="g-pale" aria-labelledby="st-h" data-moment="giant-type-pass" data-moment-opts={JSON.stringify({ image: jeep.src, travel: 60, focusY: 44 })}>
     <div class="wrap st full">
       <h2 id="st-h" class="mo-gt__type">Studies and photos</h2>
       <div class="mo-gt__row">
-        <p>Logos, posters and flyers from the past year, plus shots from my Canon.</p>
+        <p>Logos, posters, flyers and a transit map from the past year, plus shots from my Canon.</p>
         <a class="link more" href={`/work/${ds.slug}`}>See all studies</a>
       </div>
     </div>
   </section>
 
-  <!-- 06 About teaser -->
+  <!-- 05 About teaser -->
   <section class="g-light" aria-labelledby="ab-h">
     <div class="wrap grid full">
       <div class="pic ab__img">
@@ -156,11 +140,6 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
   .tt__side { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 16px; }
   .tt__row { flex: 1; min-height: 0; }
 
-  .lu { display: flex; flex-direction: column; gap: 32px; }
-  .lu__head { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; align-items: end; }
-  .lu__map { flex: 1; background: transparent; }
-  .lu__map img { object-fit: contain; object-position: left center; }
-
   .st { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
   .st .mo-gt__row { margin-top: 0; }
 
@@ -173,8 +152,6 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
     .hero__img { margin-right: 0; aspect-ratio: 4 / 3; }
     .pic { aspect-ratio: 4 / 3; }
     .tt__row { flex: none; }
-    .lu__head { grid-template-columns: 1fr; }
-    .lu__map { aspect-ratio: 1800 / 1144; }
     .ab__img { aspect-ratio: 4 / 5; }
   }
 </style>
