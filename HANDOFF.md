@@ -4,6 +4,16 @@ Written Nov 30, 2026. Covers the Nov 28–30 session and replaces the Nov 28 han
 
 ---
 
+## 0. New direction in progress (Nov 30, later)
+
+Anthony asked to rebuild the site on the layout and interactions of leandropuca.it, in his own colors. It's being built as a gray wireframe next to the live pages:
+
+- `/wireframe` is the home page, `/wireframe/work/<folder>` the project pages and `/wireframe/studies/<folder>` the group pages. The shared shell is `src/layouts/Site.astro`.
+- Work now lives in `src/content/projects/` and `src/content/studies/` (Astro content collections, schema in `src/content.config.ts`). `ADDING-WORK.md` explains it in plain words. The old pages still read `src/data/projects.ts` and `src/assets/work/`, so the images exist in both places until the switch.
+- His answers so far: mixed navy and white screens; a condensed display face for big headings (Archivo is the stand-in); hero is his surname, smaller, sitting low on the bottom strip (he picked version B of three); Studies groups are Posters, Graphics, Photography; extra sections are the giant list and process cards.
+- Preview server: `wireframe` in `.claude/launch.json`, port 4322, run with `--ignore-lock` so it can sit next to another session's server.
+- He's making a hero photo with Higgsfield.
+
 ## 1. Where things stand
 
 **Not committed yet.** The last commit is `5a1c74d` (the quieter pass), and it's pushed. Everything below it in this list is sitting uncommitted in the working tree. Commit it first thing:

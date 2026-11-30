@@ -4,14 +4,37 @@
     {
       "name": "dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 4321
     },
     {
       "name": "moments",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "4400", "--bind", "127.0.0.1", "--directory", ".claude/skills/design-taste-frontend/assets"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4400",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        ".claude/skills/design-taste-frontend/assets"
+      ],
       "port": 4400
+    },
+    {
+      "name": "wireframe",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "astro",
+        "dev",
+        "--port",
+        "4322",
+        "--ignore-lock"
+      ],
+      "port": 4322
     }
   ]
 }

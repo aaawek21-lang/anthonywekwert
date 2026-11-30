@@ -24,6 +24,12 @@
         ],
         "createdAt": "2026-11-28T22:07:01.204Z",
         "reason": "user approved giant-type-pass (Nov 28 2026): background-clip text carries a photo under a flat one-colour tint, not a decorative gradient"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "archivo",
+        "createdAt": "2026-11-30T20:20:15.771Z",
+        "reason": "user confirmed adding a condensed display face for headings (2026-11-30); Archivo is the wireframe stand-in until he picks one"
       }
     ]
   }

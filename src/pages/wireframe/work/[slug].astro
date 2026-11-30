@@ -1,0 +1,193 @@
+---
+// Gray wireframe of a project page, one per folder in src/content/projects.
+// Order: hero (title, facts, cover), then whichever of these the project's index.md fills in,
+// numbered as they appear: Overview, The brief, Approach, The work (images with sticky notes).
+// Then the next project and the shared contact close. Grounds alternate dark and light.
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Site from '../../../layouts/Site.astro';
+import { pic } from '../../../lib/pic';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects', ({ data }) => !data.hide)).sort((a, b) => a.data.order - b.data.order);
+  return all.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: all[(i + 1) % all.length], prev: all[(i - 1 + all.length) % all.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+  prev: CollectionEntry<'projects'>;
+}
+const { project, next, prev } = Astro.props;
+const d = project.data;
+
+const cover = d.cover ? await pic(d.cover, [800, 1200, 1600, 2000]) : null;
+const shots = await Promise.all(d.images.map(async (s) => ({ ...s, img: await pic(s.image, [800, 1200, 1600]) })));
+
+const facts = [
+  ['Role', d.role],
+  ['Made at', d.madeAt],
+  ['Tools', d.tools],
+  ['Year', d.year],
+].filter(([, v]) => v);
+
+// The sections this project has, in order, each with its number and ground.
+type Kind = 'overview' | 'brief' | 'approach' | 'work';
+const kinds: Kind[] = [];
+if (d.overview) kinds.push('overview');
+if (d.brief) kinds.push('brief');
+if (d.approach) kinds.push('approach');
+if (shots.length) kinds.push('work');
+const no = (k: Kind) => String(kinds.indexOf(k) + 1).padStart(2, '0');
+const ground = (k: Kind): 'light' | 'dark' => (kinds.indexOf(k) % 2 === 0 ? 'light' : 'dark');
+const nextGround: 'light' | 'dark' = kinds.length % 2 === 0 ? 'light' : 'dark';
+---
+<Site title={`Wireframe: ${d.title}`} ground="dark">
+
+  <!-- Hero -->
+  <section class="ph g-dark" data-ground="dark" aria-labelledby="ph-h">
+    <div class="wrap">
+      <div class="ph__top">
+        <a class="back" href="/wireframe#work">← All work</a>
+        <ul class="pills pills--sm">{d.tags.map((t) => <li>{t}</li>)}</ul>
+      </div>
+      <h1 id="ph-h" class="ph__title d">{d.title}</h1>
+      <p class="t-lead ph__line">{d.line}. {d.summary}</p>
+      {facts.length > 0 && (
+        <dl class="ph__facts">
+          {facts.map(([k, v]) => <div><dt class="t-small">{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      )}
+    </div>
+    <div class="wrap ph__cover">
+      {cover ? (
+        <img src={cover.src} srcset={cover.srcset} sizes="(max-width: 767px) 90vw, 1320px" width={cover.width} height={cover.height} alt={d.coverAlt} fetchpriority="high" />
+      ) : (
+        <span class="t-small">Cover to come</span>
+      )}
+    </div>
+  </section>
+
+  {d.overview && (
+    <section class={`cs pad g-${ground('overview')}`} data-ground={ground('overview')} aria-labelledby="ov-h">
+      <div class="wrap cs__split">
+        <div>
+          <p class="label"><i></i><span>{no('overview')}</span> Overview</p>
+          <h2 id="ov-h" class="cs__h d">{d.overview.headline}</h2>
+        </div>
+        <p class="cs__body">{d.overview.body}</p>
+      </div>
+    </section>
+  )}
+
+  {d.brief && (
+    <section class={`cs pad g-${ground('brief')}`} data-ground={ground('brief')} aria-labelledby="br-h">
+      <div class="wrap cs__split">
+        <div>
+          <p class="label"><i></i><span>{no('brief')}</span> The brief</p>
+          <h2 id="br-h" class="cs__h d">{d.brief.headline}</h2>
+        </div>
+        <p class="cs__body">{d.brief.body}</p>
+      </div>
+    </section>
+  )}
+
+  {d.approach && (
+    <section class={`cs pad g-${ground('approach')}`} data-ground={ground('approach')} aria-labelledby="ap-h">
+      <div class="wrap">
+        <p class="label"><i></i><span>{no('approach')}</span> Approach</p>
+        <h2 id="ap-h" class="cs__h d cs__h--wide">{d.approach.headline}</h2>
+        <ol class="steps">
+          {d.approach.steps.map((s, i) => (
+            <li class="step">
+              <b class="step__n d">{String(i + 1).padStart(2, '0')}</b>
+              <h3 class="step__h d">{s.title}</h3>
+              <p class="t-body">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {shots.length > 0 && (
+    <section class={`cs pad g-${ground('work')}`} data-ground={ground('work')} aria-labelledby="wk-h">
+      <div class="wrap">
+        <p class="label"><i></i><span>{no('work')}</span> The work</p>
+        <h2 id="wk-h" class="vh">The work</h2>
+        <ol class="shots">
+          {shots.map((s, i) => (
+            <li class="shot">
+              <div class="shot__note">
+                <b class="shot__n d">{String(i + 1).padStart(2, '0')}</b>
+                {s.title && <h3 class="shot__h d">{s.title}</h3>}
+                {s.caption && <p class="t-body">{s.caption}</p>}
+              </div>
+              <figure class="shot__img">
+                <img src={s.img.src} srcset={s.img.srcset} sizes="(max-width: 767px) 90vw, 66vw" width={s.img.width} height={s.img.height} alt={s.alt} loading="lazy" decoding="async" />
+              </figure>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <!-- Next project -->
+  <section class={`nx pad g-${nextGround}`} data-ground={nextGround} aria-labelledby="nx-h">
+    <div class="wrap">
+      <p class="label"><i></i>Next project</p>
+      <h2 id="nx-h" class="vh">Next project</h2>
+      <a class="nx__title d" href={`/wireframe/work/${next.id}`} data-cursor="View">{next.data.title}</a>
+      <p class="t-body nx__line">{next.data.line}</p>
+      <div class="nx__foot t-small">
+        <a class="back" href={`/wireframe/work/${prev.id}`}>← Previous: {prev.data.title}</a>
+        <a class="back" href="/wireframe#work">All work</a>
+      </div>
+    </div>
+  </section>
+
+</Site>
+
+<style is:global>
+  .ph { padding: 120px 0; }
+  .ph__top { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .ph__title { font-size: clamp(88px, 14vw, 240px); margin-top: 32px; line-height: .82; }
+  .ph__line { margin-top: 24px; }
+  .ph__facts { margin: 48px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; border-top: 1px solid var(--rule); padding-top: 20px; }
+  .ph__facts dt { margin-bottom: 6px; }
+  .ph__facts dd { margin: 0; font-size: 15px; }
+  .ph__cover { margin-top: 56px; aspect-ratio: 16 / 9; background: var(--block-dark); display: grid; place-items: center; overflow: hidden; }
+  .ph__cover img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+
+  .cs__split { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: start; }
+  .cs__h { font-size: clamp(44px, 5vw, 80px); max-width: 14ch; }
+  .cs__h--wide { max-width: 20ch; margin-bottom: 56px; }
+  .cs__body { font-size: 18px; line-height: 1.6; color: var(--soft); padding-top: 60px; max-width: 40ch; }
+
+  /* The work: the note sticks while its image scrolls past */
+  .shots { display: flex; flex-direction: column; gap: 120px; }
+  .shot { display: grid; grid-template-columns: 4fr 8fr; gap: 48px; align-items: start; }
+  .shot__note { position: sticky; top: 112px; display: flex; flex-direction: column; gap: 16px; }
+  .shot__n { font-size: 40px; color: var(--acc); }
+  .shot__h { font-size: clamp(32px, 3vw, 48px); }
+  .shot__img { background: var(--panel); }
+  .shot__img img { width: 100%; filter: grayscale(1); }
+
+  .nx__title { display: inline-block; font-size: clamp(96px, 16vw, 260px); line-height: .82; text-decoration: none; }
+  .nx__line { margin-top: 20px; }
+  .nx__foot { margin-top: 96px; padding-top: 20px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 24px; }
+
+  @media (max-width: 767px) {
+    .ph { padding: 96px 0 80px; }
+    .ph__facts { grid-template-columns: 1fr 1fr; }
+    .ph__cover { margin-top: 40px; aspect-ratio: 4 / 3; }
+    .cs__split, .shot { grid-template-columns: 1fr; gap: 24px; }
+    .cs__body { padding-top: 0; }
+    .shots { gap: 64px; }
+    .shot__note { position: static; }
+    .nx__foot { flex-direction: column; gap: 0; }
+  }
+</style>

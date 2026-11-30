@@ -1,0 +1,88 @@
+---
+// Gray wireframe of a studies group page (Posters, Graphics, Photography), one per folder
+// in src/content/studies. Every piece shows whole, never cropped, with its name and note.
+// The other groups follow as giant names, then the shared contact close.
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Site from '../../../layouts/Site.astro';
+import { pic } from '../../../lib/pic';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('studies', ({ data }) => !data.hide)).sort((a, b) => a.data.order - b.data.order);
+  return all.map((group) => ({ params: { group: group.id }, props: { group, others: all.filter((g) => g.id !== group.id) } }));
+}
+
+interface Props {
+  group: CollectionEntry<'studies'>;
+  others: CollectionEntry<'studies'>[];
+}
+const { group, others } = Astro.props;
+const d = group.data;
+const items = await Promise.all(d.items.map(async (it) => ({ ...it, img: await pic(it.image, [480, 800, 1200]) })));
+const otherRows = await Promise.all(
+  others.map(async (g) => ({ g, peek: g.data.items[0] ? (await pic(g.data.items[0].image, [480])).src : '' })),
+);
+const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
+---
+<Site title={`Wireframe: ${d.title}`} ground="light">
+
+  <section class="gh g-light" data-ground="light" aria-labelledby="gh-h">
+    <div class="wrap">
+      <div class="gh__top">
+        <a class="back" href="/wireframe#studies">← All studies</a>
+        <span class="t-small">{pieces(items.length)}</span>
+      </div>
+      <h1 id="gh-h" class="gh__title d">{d.title}</h1>
+      {d.blurb && <p class="t-lead gh__blurb">{d.blurb}</p>}
+
+      <ul class="pieces">
+        {items.map((it) => (
+          <li>
+            <figure>
+              <img src={it.img.src} srcset={it.img.srcset} sizes="(max-width: 767px) 90vw, (max-width: 1100px) 45vw, 30vw" width={it.img.width} height={it.img.height} alt={it.alt || it.title} loading="lazy" decoding="async" />
+              <figcaption><b>{it.title}</b>{it.note && <span class="t-small">{it.note}</span>}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {otherRows.length > 0 && (
+    <section class="g-light pad" data-ground="light" aria-labelledby="more-h">
+      <div class="wrap">
+        <p class="label"><i></i>More studies</p>
+        <h2 id="more-h" class="vh">More studies</h2>
+        <ul class="list">
+          {otherRows.map(({ g, peek }) => (
+            <li>
+              <a href={`/wireframe/studies/${g.id}`} data-peek={peek}>
+                <span class="list__name d">{g.data.title}</span>
+                <span class="list__note t-small">{pieces(g.data.items.length)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+</Site>
+
+<style is:global>
+  .gh { padding: 120px 0 120px; }
+  .gh__top { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+  .gh__title { font-size: clamp(96px, 16vw, 260px); margin-top: 32px; line-height: .82; }
+  .gh__blurb { margin-top: 24px; }
+  /* Columns keep every piece at its own shape: posters stay tall, maps stay wide */
+  .pieces { margin-top: 80px; columns: 3; column-gap: 24px; }
+  .pieces li { break-inside: avoid; margin-bottom: 40px; }
+  .pieces img { width: 100%; filter: grayscale(1); }
+  .pieces figcaption { display: flex; justify-content: space-between; gap: 16px; padding-top: 12px; font-size: 15px; }
+  .pieces figcaption b { font-weight: 500; }
+
+  @media (max-width: 1100px) { .pieces { columns: 2; } }
+  @media (max-width: 767px) {
+    .gh { padding: 96px 0 72px; }
+    .pieces { columns: 1; margin-top: 48px; }
+  }
+</style>

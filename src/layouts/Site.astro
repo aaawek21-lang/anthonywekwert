@@ -1,0 +1,335 @@
+---
+// Shell for the new site (still a gray wireframe): nav, cursor, contact close, and every
+// interaction. Layout and interactions follow the reference portfolio Anthony picked,
+// rebuilt from scratch with his content. Grays stand in for his blues:
+// dark screens = navy, light screens = white, the mid gray (--acc) = blue or pale.
+// The condensed face (Archivo at its narrowest) is a stand-in until he picks one.
+import { site } from '../data/site';
+interface Props {
+  title: string;
+  description?: string;
+  // Ground of the first screen, so the nav starts on the right color.
+  ground?: 'dark' | 'light';
+  // Where the contact screen sits in the page's numbering ("06"); empty hides the number.
+  contactNo?: string;
+}
+const { title, description = '', ground = 'dark', contactNo = '' } = Astro.props;
+const home = '/wireframe';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  {description && <meta name="description" content={description} />}
+  <title>{title}</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="cursor" aria-hidden="true"><span class="cursor__label">View</span></div>
+  <div class="peek" aria-hidden="true"></div>
+
+  <header class="nav" data-ground={ground}>
+    <div class="wrap nav__in">
+      <a class="nav__mark" href={home}>Anthony Wekwert</a>
+      <nav class="nav__links" aria-label="Main">
+        <a href={`${home}#work`}>Work</a>
+        <a href={`${home}#studies`}>Studies</a>
+        <a href="/about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer id="contact" class="contact g-dark pad" data-ground="dark" aria-labelledby="ct-h">
+    <div class="wrap">
+      <p class="label"><i></i>{contactNo && <span>{contactNo}</span>} Contact</p>
+      <h2 id="ct-h" class="contact__big d">Let's<br />talk</h2>
+      <div class="contact__row">
+        <p class="t-body">I'm looking for full-time design and art direction roles starting May 2027.</p>
+        <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <a class="contact__cv" href={site.resume} data-magnet>Download<br />resume</a>
+      </div>
+      <div class="contact__foot t-small">
+        <a class="link" href={site.linkedin}>LinkedIn</a>
+        <a class="link" href={site.instagram}>Instagram</a>
+        <span>© 2026 Anthony Wekwert</span>
+        <a class="link" href="#main">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    import Lenis from 'lenis';
+    import 'lenis/dist/lenis.css';
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    // Smooth scroll. Off under reduced motion.
+    if (!reduce) {
+      const lenis = new Lenis({ duration: 1.1, anchors: true });
+      const raf = (t: number) => { lenis.raf(t); requestAnimationFrame(raf); };
+      requestAnimationFrame(raf);
+    }
+
+    const hero = document.querySelector<HTMLElement>('.hero');
+
+    // Nav takes the ground of the screen under it.
+    const nav = document.querySelector<HTMLElement>('.nav')!;
+    const grounds = [...document.querySelectorAll<HTMLElement>('[data-ground]:not(.nav)')];
+
+    // Statement: words light up one by one as it scrolls through the screen.
+    const st = document.querySelector<HTMLElement>('[data-reveal]');
+    let words: HTMLElement[] = [];
+    if (st) {
+      st.innerHTML = st.textContent!.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');
+      words = [...st.querySelectorAll<HTMLElement>('.w')];
+      if (reduce) words.forEach((w) => w.classList.add('on'));
+    }
+
+    // Work: pin the screen and slide the cards by however far they overflow.
+    const work = document.querySelector<HTMLElement>('.work');
+    const track = work?.querySelector<HTMLElement>('.work__track');
+    const countNow = work?.querySelector<HTMLElement>('[data-count-now]');
+    const total = track ? track.children.length : 0;
+    const desk = matchMedia('(min-width: 768px)');
+    let distance = 0;
+    const measure = () => {
+      if (!work || !track) return;
+      if (!desk.matches) { work.style.height = ''; track.style.transform = ''; distance = 0; return; }
+      distance = Math.max(0, track.scrollWidth - track.parentElement!.clientWidth);
+      work.style.height = `${innerHeight + distance}px`;
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      ticking = false;
+      const under = grounds.find((s) => { const r = s.getBoundingClientRect(); return r.top <= 36 && r.bottom > 36; });
+      if (under) nav.dataset.ground = under.dataset.ground;
+
+      if (st && !reduce) {
+        const r = st.getBoundingClientRect();
+        const lit = Math.round(clamp((innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35)) * words.length);
+        words.forEach((w, i) => w.classList.toggle('on', i < lit));
+      }
+
+      if (work && track && countNow && distance > 0) {
+        const prog = clamp(-work.getBoundingClientRect().top / distance);
+        track.style.transform = `translate3d(${-prog * distance}px,0,0)`;
+        countNow.textContent = pad(Math.round(prog * (total - 1)) + 1);
+      }
+    };
+    const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', () => { measure(); kick(); });
+    addEventListener('load', () => { measure(); kick(); setTimeout(kick, 250); });
+    addEventListener('hashchange', () => setTimeout(kick, 50));
+    measure();
+    onScroll();
+
+    // Phone: the cards swipe sideways and the counter follows.
+    track?.parentElement!.addEventListener('scroll', (e) => {
+      const rail = e.currentTarget as HTMLElement;
+      const max = rail.scrollWidth - rail.clientWidth;
+      if (max > 0 && countNow) countNow.textContent = pad(Math.round((rail.scrollLeft / max) * (total - 1)) + 1);
+    }, { passive: true });
+
+    // Stats count up once when they come into view.
+    if (!reduce) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          io.unobserve(en.target);
+          const el = en.target as HTMLElement;
+          const to = Number(el.dataset.count);
+          const suf = el.dataset.suffix || '';
+          const t0 = performance.now();
+          const step = (t: number) => {
+            const k = clamp((t - t0) / 1200);
+            el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suf;
+            if (k < 1) requestAnimationFrame(step);
+          };
+          el.textContent = '0' + suf;
+          requestAnimationFrame(step);
+        });
+      }, { threshold: 0.6 });
+      document.querySelectorAll('[data-count]').forEach((c) => io.observe(c));
+    }
+
+    if (fine) {
+      // Cursor: a small dot that trails the mouse and grows into a labelled circle over links to work.
+      const cur = document.querySelector<HTMLElement>('.cursor')!;
+      const label = cur.querySelector<HTMLElement>('.cursor__label')!;
+      const peek = document.querySelector<HTMLElement>('.peek')!;
+      let mx = -100, my = -100, cx = -100, cy = -100;
+      addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+      document.documentElement.classList.add('has-cursor');
+      const loop = () => {
+        cx += (mx - cx) * (reduce ? 1 : 0.2);
+        cy += (my - cy) * (reduce ? 1 : 0.2);
+        cur.style.transform = `translate3d(${cx}px,${cy}px,0)`;
+        peek.style.transform = `translate3d(${cx + 24}px,${cy - 140}px,0)`;
+        requestAnimationFrame(loop);
+      };
+      loop();
+      document.querySelectorAll<HTMLElement>('[data-cursor]').forEach((el) => {
+        el.addEventListener('pointerenter', () => { label.textContent = el.dataset.cursor!; cur.classList.add('is-big'); });
+        el.addEventListener('pointerleave', () => cur.classList.remove('is-big'));
+      });
+
+      // Giant lists: hover dims the other names and shows a preview by the cursor.
+      document.querySelectorAll<HTMLElement>('.list').forEach((list) => {
+        list.querySelectorAll<HTMLElement>('[data-peek]').forEach((a) => {
+          a.addEventListener('pointerenter', () => { peek.style.backgroundImage = `url("${a.dataset.peek}")`; peek.classList.add('on'); list.classList.add('is-hover'); });
+          a.addEventListener('pointerleave', () => { peek.classList.remove('on'); list.classList.remove('is-hover'); });
+        });
+      });
+
+      // Resume button leans toward the cursor.
+      document.querySelectorAll<HTMLElement>('[data-magnet]').forEach((b) => {
+        b.addEventListener('pointermove', (e) => {
+          const r = b.getBoundingClientRect();
+          b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.3}px, ${(e.clientY - r.top - r.height / 2) * 0.3}px)`;
+        });
+        b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+      });
+
+      // Hero: letters near the mouse get heavier.
+      if (hero && !reduce) {
+        const chars = [...hero.querySelectorAll<HTMLElement>('.hero__ch')];
+        let hx = -9999, hy = -9999, queued = false;
+        const paint = () => {
+          queued = false;
+          chars.forEach((c) => {
+            const r = c.getBoundingClientRect();
+            if (!r.width) return;
+            const k = clamp(1 - Math.hypot(hx - (r.left + r.width / 2), hy - (r.top + r.height / 2)) / 380);
+            c.style.setProperty('--w', String(Math.round(500 + 400 * k * k)));
+          });
+        };
+        hero.addEventListener('pointermove', (e) => { hx = e.clientX; hy = e.clientY; if (!queued) { queued = true; requestAnimationFrame(paint); } });
+        hero.addEventListener('pointerleave', () => { hx = hy = -9999; requestAnimationFrame(paint); });
+      }
+    }
+  </script>
+</body>
+</html>
+
+<style is:global>
+  :root {
+    --dark: #262626; --light: #F2F2F2; --block: #D0D0D0; --block-dark: #3A3A3A;
+    --sans: "Inter Tight", system-ui, sans-serif;
+    --disp: "Archivo", "Inter Tight", sans-serif;
+    --edge: min(1320px, 100% - 96px);
+    --gutter: calc((100vw - min(1320px, 100vw - 96px)) / 2);
+    --ease: cubic-bezier(.25, 1, .5, 1);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--dark); }
+  body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased; background: var(--light); color: #1A1A1A; }
+  h1, h2, h3, p, ul, ol, figure { margin: 0; }
+  ul, ol { list-style: none; padding: 0; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+  .wrap { width: var(--edge); margin-inline: auto; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: absolute; left: 16px; top: -60px; z-index: 50; background: #fff; color: #000; padding: 10px 14px; }
+  .skip:focus { top: 12px; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+  .g-dark  { background: var(--dark);  color: #F2F2F2; --soft: #A8A8A8; --rule: #444; --acc: #A0A0A0; --pill: #3A3A3A; --panel: #303030; }
+  .g-light { background: var(--light); color: #1A1A1A; --soft: #5A5A5A; --rule: #D2D2D2; --acc: #7A7A7A; --pill: #E2E2E2; --panel: #E4E4E4; }
+  .g-dark + .g-dark, .g-light + .g-light { border-top: 1px solid var(--rule); }
+  .pad { padding: 140px 0 120px; }
+
+  /* The condensed display face: caps, tight, heavy */
+  .d { font-family: var(--disp); font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: .88; }
+  .t-lead { font-size: 20px; line-height: 1.45; max-width: 36ch; }
+  .t-body { font-size: 16px; line-height: 1.6; color: var(--soft); max-width: 44ch; }
+  .t-small { font-size: 13px; line-height: 1.5; color: var(--soft); }
+  .label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--soft); margin-bottom: 40px; }
+  .label i { width: 8px; height: 8px; background: var(--acc); }
+  .label span { font-family: var(--disp); font-stretch: 62%; font-weight: 800; font-size: 20px; color: var(--acc); }
+  .draft { display: inline-block; margin-top: 16px; font-size: 11px; letter-spacing: .04em; padding: 3px 8px; border: 1px dashed var(--soft); color: var(--soft); }
+  .link { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; transition: background-size .3s var(--ease); }
+  .link:hover { background-size: 0 1px; background-position: 100% 100%; }
+  .back { text-decoration: none; font-size: 14px; }
+  .back:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pills li { font-size: 13px; padding: 8px 14px; border-radius: 999px; background: var(--pill); }
+  .pills--sm li { font-size: 12px; padding: 6px 11px; }
+
+  /* Nav */
+  .nav { position: fixed; inset: 0 0 auto; z-index: 30; height: 64px; transition: color .3s var(--ease), background-color .3s var(--ease); }
+  .nav[data-ground="dark"] { color: #F2F2F2; background: var(--dark); }
+  .nav[data-ground="light"] { color: #1A1A1A; background: var(--light); }
+  .nav__in { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .nav__mark { font-family: var(--disp); font-stretch: 62%; font-weight: 800; text-transform: uppercase; font-size: 20px; text-decoration: none; }
+  .nav__links { display: flex; gap: 28px; font-size: 14px; }
+  .nav__links a { text-decoration: none; }
+  .nav__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Giant list (Studies on home, other groups on a group page) */
+  .list { border-top: 1px solid var(--rule); }
+  .list li { border-bottom: 1px solid var(--rule); }
+  .list a { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 8px 0 4px; text-decoration: none; transition: opacity .3s var(--ease); }
+  .list__name { font-size: clamp(72px, 12vw, 200px); }
+  .list.is-hover a { opacity: .25; }
+  .list.is-hover a:hover { opacity: 1; }
+  .peek { position: fixed; left: 0; top: 0; z-index: 25; width: 220px; height: 280px; background: var(--block) center / cover no-repeat; pointer-events: none; opacity: 0; filter: grayscale(1); transition: opacity .25s var(--ease); }
+  .peek.on { opacity: 1; }
+
+  /* Numbered cards (process on home, approach on project pages) */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { display: flex; flex-direction: column; gap: 20px; padding: 28px; background: var(--panel); min-height: 440px; }
+  .step__n { font-size: clamp(64px, 6vw, 96px); color: var(--acc); }
+  .step__h { font-size: clamp(36px, 3vw, 48px); margin-top: auto; }
+  .step .t-small { padding-top: 16px; border-top: 1px solid var(--rule); }
+
+  /* Contact */
+  .contact__big { font-size: clamp(120px, 20vw, 320px); line-height: .82; }
+  .contact__row { margin-top: 56px; display: grid; grid-template-columns: 4fr 5fr 3fr; gap: 32px; align-items: center; }
+  .contact__mail { font-size: clamp(20px, 2vw, 28px); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; justify-self: start; }
+  .contact__cv { justify-self: end; width: 148px; height: 148px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: #E6E6E6; color: #1A1A1A; text-decoration: none; font-size: 15px; font-weight: 500; line-height: 1.25; transition: transform .35s var(--ease); }
+  .contact__foot { margin-top: 96px; padding-top: 20px; border-top: 1px solid var(--rule); display: flex; gap: 28px; }
+  .contact__foot span { margin-left: auto; }
+
+  /* Cursor */
+  .cursor { display: none; }
+  .has-cursor .cursor { display: grid; place-items: center; position: fixed; left: 0; top: 0; z-index: 40; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #8A8A8A; pointer-events: none; transition: width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease); }
+  .cursor__label { font-size: 13px; color: #fff; opacity: 0; transition: opacity .2s; }
+  .cursor.is-big { width: 84px; height: 84px; margin: -42px 0 0 -42px; background: #1A1A1A; }
+  .cursor.is-big .cursor__label { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+
+  @media (max-width: 767px) {
+    :root { --edge: calc(100% - 40px); --gutter: 20px; }
+    .pad { padding: 104px 0 80px; }
+    .nav__links { display: none; }
+    .nav__mark { display: inline-block; padding: 11px 0; }
+    .steps, .contact__row { grid-template-columns: 1fr; }
+    .step { min-height: 0; }
+    .list__name { font-size: 15vw; }
+    .list__note { display: none; }
+    .back { display: inline-block; padding: 12px 0; }
+    .contact__cv { justify-self: start; }
+    .contact__mail { display: inline-block; padding: 11px 0; }
+    .contact__foot { flex-wrap: wrap; gap: 0 24px; }
+    .contact__foot a { padding: 12px 0; }
+    .contact__foot span { margin-left: 0; width: 100%; padding-top: 8px; }
+  }
+</style>
