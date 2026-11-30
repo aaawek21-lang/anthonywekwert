@@ -1,5 +1,5 @@
 ---
-// Gray wireframe of a studies group page (Posters, Graphics, Photography), one per folder
+// A studies group page (Posters, Graphics, Photography), one per folder
 // in src/content/studies. Every piece shows whole, never cropped, with its name and note.
 // The other groups follow as giant names, then the shared contact close.
 import { getCollection, type CollectionEntry } from 'astro:content';
@@ -76,7 +76,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   /* Columns keep every piece at its own shape: posters stay tall, maps stay wide */
   .pieces { margin-top: 80px; columns: 3; column-gap: 24px; }
   .pieces li { break-inside: avoid; margin-bottom: 40px; }
-  .pieces img { width: 100%; filter: grayscale(1); }
+  .pieces img { width: 100%; }
   .pieces figcaption { display: flex; justify-content: space-between; gap: 16px; padding-top: 12px; font-size: 15px; }
   .pieces figcaption b { font-weight: 500; }
 

@@ -1,8 +1,9 @@
 ---
-// Shell for the new site (still a gray wireframe): nav, cursor, contact close, and every
-// interaction. Layout and interactions follow the reference portfolio Anthony picked,
-// rebuilt from scratch with his content. Grays stand in for his blues:
-// dark screens = navy, light screens = white, the mid gray (--acc) = blue or pale.
+// Shell for the new site: nav, cursor, contact close, and every interaction.
+// Layout and interactions follow the reference portfolio Anthony picked, rebuilt from
+// scratch with his content, in the four blues from his brand guidelines PDF.
+// Screens alternate navy and white. Blue is text only on white (4.6:1); on navy the
+// accent is pale, and blue is a fill (hovered card, cursor, resume button, the hero marker).
 // The condensed face (Archivo at its narrowest) is a stand-in until he picks one.
 import { site } from '../data/site';
 interface Props {
@@ -22,6 +23,7 @@ const home = '/wireframe';
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#112D4E" />
   {description && <meta name="description" content={description} />}
   <title>{title}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -227,7 +229,9 @@ const home = '/wireframe';
 
 <style is:global>
   :root {
-    --dark: #262626; --light: #F2F2F2; --block: #D0D0D0; --block-dark: #3A3A3A;
+    /* The four blues from the Personal Brand Guidelines PDF */
+    --navy: #112D4E; --blue: #3F72AF; --pale: #DBE2EF; --white: #F9F7F7;
+    --dark: var(--navy); --light: var(--white); --block: var(--pale); --block-dark: #1C3B60;
     --sans: "Inter Tight", system-ui, sans-serif;
     --disp: "Archivo", "Inter Tight", sans-serif;
     --edge: min(1320px, 100% - 96px);
@@ -236,19 +240,24 @@ const home = '/wireframe';
   }
   * { box-sizing: border-box; }
   html { background: var(--dark); }
-  body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased; background: var(--light); color: #1A1A1A; }
+  body { margin: 0; font-family: var(--sans); -webkit-font-smoothing: antialiased; background: var(--light); color: var(--navy); }
+  ::selection { background: var(--pale); color: var(--navy); }
+  .g-dark ::selection { background: var(--blue); color: var(--white); }
   h1, h2, h3, p, ul, ol, figure { margin: 0; }
   ul, ol { list-style: none; padding: 0; }
   a { color: inherit; }
   img { display: block; max-width: 100%; height: auto; }
   .wrap { width: var(--edge); margin-inline: auto; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .skip { position: absolute; left: 16px; top: -60px; z-index: 50; background: #fff; color: #000; padding: 10px 14px; }
+  .skip { position: absolute; left: 16px; top: -60px; z-index: 50; background: var(--white); color: var(--navy); padding: 10px 14px; }
   .skip:focus { top: 12px; }
-  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--pale); outline-offset: 3px; }
+  .g-light :focus-visible, .nav[data-ground="light"] :focus-visible { outline-color: var(--blue); }
 
-  .g-dark  { background: var(--dark);  color: #F2F2F2; --soft: #A8A8A8; --rule: #444; --acc: #A0A0A0; --pill: #3A3A3A; --panel: #303030; }
-  .g-light { background: var(--light); color: #1A1A1A; --soft: #5A5A5A; --rule: #D2D2D2; --acc: #7A7A7A; --pill: #E2E2E2; --panel: #E4E4E4; }
+  /* Navy screens: white type, pale accents. Secondary text and rules are solid tints, never see-through. */
+  .g-dark  { background: var(--navy);  color: var(--white); --soft: #B4C0D3; --rule: #2E4766; --acc: var(--pale); --pill: #22426A; --panel: #183659; }
+  /* White screens: navy type, blue accents. */
+  .g-light { background: var(--white); color: var(--navy);  --soft: #4A5D73; --rule: #D9DEE6; --acc: var(--blue); --pill: var(--pale); --panel: var(--pale); }
   .g-dark + .g-dark, .g-light + .g-light { border-top: 1px solid var(--rule); }
   .pad { padding: 140px 0 120px; }
 
@@ -258,7 +267,7 @@ const home = '/wireframe';
   .t-body { font-size: 16px; line-height: 1.6; color: var(--soft); max-width: 44ch; }
   .t-small { font-size: 13px; line-height: 1.5; color: var(--soft); }
   .label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--soft); margin-bottom: 40px; }
-  .label i { width: 8px; height: 8px; background: var(--acc); }
+  .label i { width: 8px; height: 8px; background: var(--blue); }
   .label span { font-family: var(--disp); font-stretch: 62%; font-weight: 800; font-size: 20px; color: var(--acc); }
   .draft { display: inline-block; margin-top: 16px; font-size: 11px; letter-spacing: .04em; padding: 3px 8px; border: 1px dashed var(--soft); color: var(--soft); }
   .link { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; transition: background-size .3s var(--ease); }
@@ -272,8 +281,8 @@ const home = '/wireframe';
 
   /* Nav */
   .nav { position: fixed; inset: 0 0 auto; z-index: 30; height: 64px; transition: color .3s var(--ease), background-color .3s var(--ease); }
-  .nav[data-ground="dark"] { color: #F2F2F2; background: var(--dark); }
-  .nav[data-ground="light"] { color: #1A1A1A; background: var(--light); }
+  .nav[data-ground="dark"] { color: var(--white); background: var(--navy); }
+  .nav[data-ground="light"] { color: var(--navy); background: var(--white); box-shadow: inset 0 -1px 0 #D9DEE6; }
   .nav__in { height: 100%; display: flex; align-items: center; justify-content: space-between; }
   .nav__mark { font-family: var(--disp); font-stretch: 62%; font-weight: 800; text-transform: uppercase; font-size: 20px; text-decoration: none; }
   .nav__links { display: flex; gap: 28px; font-size: 14px; }
@@ -281,13 +290,14 @@ const home = '/wireframe';
   .nav__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
   /* Giant list (Studies on home, other groups on a group page) */
-  .list { border-top: 1px solid var(--rule); }
+  /* The list sits above the preview, so the hovered name stays on top of its picture */
+  .list { position: relative; z-index: 26; border-top: 1px solid var(--rule); }
   .list li { border-bottom: 1px solid var(--rule); }
   .list a { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 8px 0 4px; text-decoration: none; transition: opacity .3s var(--ease); }
   .list__name { font-size: clamp(72px, 12vw, 200px); }
   .list.is-hover a { opacity: .25; }
   .list.is-hover a:hover { opacity: 1; }
-  .peek { position: fixed; left: 0; top: 0; z-index: 25; width: 220px; height: 280px; background: var(--block) center / cover no-repeat; pointer-events: none; opacity: 0; filter: grayscale(1); transition: opacity .25s var(--ease); }
+  .peek { position: fixed; left: 0; top: 0; z-index: 25; width: 220px; height: 280px; background: var(--block) center / cover no-repeat; pointer-events: none; opacity: 0; transition: opacity .25s var(--ease); }
   .peek.on { opacity: 1; }
 
   /* Numbered cards (process on home, approach on project pages) */
@@ -301,15 +311,16 @@ const home = '/wireframe';
   .contact__big { font-size: clamp(120px, 20vw, 320px); line-height: .82; }
   .contact__row { margin-top: 56px; display: grid; grid-template-columns: 4fr 5fr 3fr; gap: 32px; align-items: center; }
   .contact__mail { font-size: clamp(20px, 2vw, 28px); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; justify-self: start; }
-  .contact__cv { justify-self: end; width: 148px; height: 148px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: #E6E6E6; color: #1A1A1A; text-decoration: none; font-size: 15px; font-weight: 500; line-height: 1.25; transition: transform .35s var(--ease); }
+  .contact__cv { justify-self: end; width: 148px; height: 148px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: var(--blue); color: var(--white); text-decoration: none; font-size: 15px; font-weight: 500; line-height: 1.25; transition: transform .35s var(--ease), background-color .25s var(--ease), color .25s var(--ease); }
+  .contact__cv:hover { background: var(--white); color: var(--navy); }
   .contact__foot { margin-top: 96px; padding-top: 20px; border-top: 1px solid var(--rule); display: flex; gap: 28px; }
   .contact__foot span { margin-left: auto; }
 
   /* Cursor */
   .cursor { display: none; }
-  .has-cursor .cursor { display: grid; place-items: center; position: fixed; left: 0; top: 0; z-index: 40; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #8A8A8A; pointer-events: none; transition: width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease); }
-  .cursor__label { font-size: 13px; color: #fff; opacity: 0; transition: opacity .2s; }
-  .cursor.is-big { width: 84px; height: 84px; margin: -42px 0 0 -42px; background: #1A1A1A; }
+  .has-cursor .cursor { display: grid; place-items: center; position: fixed; left: 0; top: 0; z-index: 40; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--blue); pointer-events: none; transition: width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease); }
+  .cursor__label { font-size: 13px; color: var(--white); opacity: 0; transition: opacity .2s; }
+  .cursor.is-big { width: 84px; height: 84px; margin: -42px 0 0 -42px; background: var(--navy); box-shadow: 0 0 0 1px var(--pale); }
   .cursor.is-big .cursor__label { opacity: 1; }
 
   @media (prefers-reduced-motion: reduce) {
