@@ -15,6 +15,15 @@
         "value": "inter tight",
         "createdAt": "2026-11-28T21:33:37.475Z",
         "reason": "user confirmed Neue Haas Grotesk with a free close match (Nov 28 2026); DESIGN.md is stale per HANDOFF.md"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "public/assets/moments/giant-type-pass/moment.css"
+        ],
+        "createdAt": "2026-11-28T22:07:01.204Z",
+        "reason": "user approved giant-type-pass (Nov 28 2026): background-clip text carries a photo under a flat one-colour tint, not a decorative gradient"
       }
     ]
   }

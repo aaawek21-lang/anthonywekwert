@@ -1,134 +1,180 @@
 # Handoff: anthonywekwert.com
 
-Written Nov 28, 2026. Read this first in a new session, then CLAUDE.md. It covers where the site is, what Anthony liked and didn't, what worked and didn't in how we built it, how to spend fewer tokens next time, and how to ask for things so the first try lands.
+Written Nov 30, 2026. Covers the Nov 28–30 session and replaces the Nov 28 handoff. Read this first, then CLAUDE.md. Note: CLAUDE.md's palette and font sections are out of date; this file wins where they disagree.
 
 ---
 
 ## 1. Where things stand
 
-- **Live code:** commit `2f2aa23` on `main`, pushed to GitHub. Astro, no React.
-- **Look:** navy `#071B2B` ground, cream `#E4E2DD` text, red `#C3303A` accent (Anthony's red `#7A1E24` lightened in the same hue so buttons pass contrast on navy). Font: Host Grotesk. Built with the tasteskill design skill; its kit lives in `public/assets/`.
-- **Pages:** home (`src/pages/index.astro`), about, work list, four project pages (`src/pages/work/[slug].astro`), credits, 404. They all share `src/layouts/Kit.astro` (head, nav, footer).
-- **Content lives in:** `src/data/projects.ts` (projects, words, image paths), `src/data/site.ts` (email, LinkedIn, Instagram, resume, About content). Images go in `src/assets/work/<project>/`, never in `public/`.
-- **Checks:** home page passed the tasteskill gate (`GATE: PASS`, one logged waiver in `.taste-skill/waivers.json`, a false alarm). Every page is clean on the layout check at 1440, 1024, 820, 768 and 390, and copy-lint is clean on all nine pages.
+**Not committed yet.** The last commit is `5a1c74d` (the quieter pass), and it's pushed. Everything below it in this list is sitting uncommitted in the working tree. Commit it first thing:
 
-**Still missing (Anthony to supply):**
-- Headshot (`public/anthony.jpg` or into `src/assets/`).
-- A cover image for Design Studies (it shows its title on a block for now).
-- More Lumina images (its page has only the map).
-- Project years and a few lines per project (brief, idea, decisions).
+- the new home and about swapped in at `/` and `/about` (the `/wireframe` pages are gone)
+- the project pages moved to the new look
+- the four scroll moments
+- the new `share.jpg`
+- the `.impeccable/config.json` ignores
+- the `moments` preview server in `.claude/launch.json`
 
-**Out of date:**
-- `DESIGN.md` still describes the old MuseoModerno, cropped-type system. Fix with `/impeccable document`, or delete it if Impeccable is retired.
-- `PRODUCT.md` still mentions React Bits components that were removed.
-- The tasteskill install (`.agents/`, `.claude/skills/`, `skills-lock.json`, 43 MB) is not committed on purpose. Commit it only if you want it in the repo.
+Leave `.agents/`, `.claude/skills/` and `skills-lock.json` out. That's the 43 MB tasteskill install, kept out of the repo on purpose.
 
----
+**Where the direction comes from:** Anthony's CAS 204 *Personal Brand Guidelines* PDF (`~/Desktop/FALL 26/CAS 204/Personal Brand Guidelines.pdf`). It's 9 slides: name, "Who am I", bio with a street photo, a mood board (music and DJ life), colors and type.
 
-## 2. What Anthony liked
+**Look:**
+- **Colors:** the PDF's four blues only. Navy `#112D4E`, blue `#3F72AF`, pale `#DBE2EF`, white `#F9F7F7`. The old red is gone. He chose this over my pushback, so don't reopen it unless he does.
+- **Blue as text:** only on white, where it reads at 4.6:1. On pale or navy, blue is a fill or a thin line, never text.
+- **Font:** Inter Tight (Google Fonts), standing in for Neue Haas Grotesk, which is paid. He picked Neue Haas over the PDF's Helvetica.
+- **Quiet:** after an `/impeccable quieter` pass, white and pale carry the pages, navy opens the home page and closes every page, and blue is the one accent. Weights are lighter, and there are no labels above headings and no arrow characters.
+- **Nav:** it takes the color of whatever screen is under it.
+- **One screen per section:** every section is exactly one or two screens tall at 1440×900, from the taste skill's layout rules.
 
-- **The palette.** Navy, cream and red survived every redesign. It's the one thing never in question.
-- **Real content over filler.** Pulling his real project names, words and images from the old Cargo site made the biggest jump in quality. "This looks really good" came right after that.
-- **His old site's hierarchy:** "Hi, I am:" / name / "I am a:" / rotating title / pitch line.
-- **Plain, honest critique.** Catching things like "the cups project is Vita Lenta, not ULM" and "torn paper is the texture you banned."
-- **Super 8 Studio as a reference** (navy page, big type, clean project cards) over Reframe.
-- **The React Bits portfolio template's two-column grid** for showing work.
-- **Plain-language explanations** of git output and of what each step does.
-- **Being asked**, with clear options, before big choices ("ask questions, don't assume").
+**Code:**
+- `src/layouts/Wire.astro` is the shared layout for the home, about and project pages: nav, the "Let's talk" close, color tokens, and the moment loader.
+  - Its props are `page`, `ground` (the first screen's color, so the nav doesn't flash on load) and `moments` (which moments the page loads).
+  - `--bleed` pulls an image off the right edge. It uses only `vw`; see section 5 for why.
+- `src/pages/index.astro`, the home page, in order:
+  1. Navy hero: the name big, a rotating "brand designer / art director / DJ", and the Vita Lenta cover off the right edge.
+  2. Vita Lenta.
+  3. Twisted Toonz.
+  4. Lumina.
+  5. Studies and photos (giant type).
+  6. The "Who am I?" teaser.
+  7. The close.
+- `src/pages/about.astro`, in order:
+  1. Pale hero: "Who am I?" and the street photo.
+  2. Resume, in 4 columns.
+  3. "After hours" on navy: music and DJing, with the Midnight Manor flyer.
+  4. The close.
+- `src/pages/work/[slug].astro`, the project pages:
+  1. Hero: the name big, spec rows, the cover off the right edge.
+  2. Images in groups of four, laid out by shape:
+     - Wide groups (slides, cans) show at their own shape with no panel. They take one screen, or two with one pair per screen.
+     - Tall groups (posters, photos) sit whole on pale panels.
+  3. Next project.
+  4. The close.
+  - Design Studies has no cover, so its hero shows a 4-image grid that leads with the Jeep.
+- **Still in the old navy, cream and red look (`Kit.astro`):** `/work` (the list), `/credits` and the 404 page.
+- `src/assets/about/anthony-street.jpg` is pulled from page 3 of the PDF. It fills the missing headshot.
+- `src/data/site.ts`: "A junior in college" is now "A senior in college".
+- `public/share.jpg` is a 1200×628 crop of the new navy hero.
 
-## 3. What Anthony didn't like or changed his mind on
+**Motion:** taste-skill moments, plain JS with no React. They live in `public/assets/moments/` and are mapped to the palette in Wire's `:root`.
 
-- **Project-first home page** ("in your face"). He wanted a landing that says who he is first.
-- **The cropped WEKWERT banner hero.** Replaced by React Bits.
-- **React Bits heroes:** Pin Screen, then Stipple Type, then all React Bits removed in the final rebuild.
-- **Reframe HK as a reference** (swapped for Super 8 mid-question).
-- **Stock photos of hands sketching.** He wanted "a nice abstract" instead.
-- **Waiting.** Long check runs with no update ("what is taking so long").
-- **Deploy and domain reminders.** Not until he says the site is done.
+| Moment | Where | Notes |
+|---|---|---|
+| `giant-type-pass` | Home, Studies and photos | The Jeep shows through "Studies and photos" with `focusY: 44`, aimed at the trees and the red body. |
+| `picture-develops` | About hero photo | The film look, about 1.6 s, once. It also plays on phones. |
+| `line-carries-colour` | About, After hours | `--mo-from: var(--white)` |
+| `iris-opens` | Project pages, Next project | `--mo-from: var(--white)` |
 
----
+- **Rules:**
+  - One or two moments per page, and each moment once per page.
+  - `line-carries-colour` and `iris-opens` can't share a page.
+  - Both of those need their screen to sit on a different color than the screen before it.
+- **Phones and reduced motion:** everything except picture-develops shows as a still page. That's how the moments are built.
+- **Expected flags:** the taste skill lists giant type, line and iris as tech-only. Anthony picked them anyway, so `moments.mjs check` will flag them.
 
-## 4. What worked
-
-- **Up-front multiple-choice questions** with a recommended option. Fast for him to answer, and they removed guesswork.
-- **Pulling content from the existing site** instead of writing placeholders.
-- **One shared layout** (`Kit.astro`). Fixing the footer once fixed every page.
-- **Astro's image pipeline.** The home page went from 988 KB of images to 183 KB on a phone.
-- **Measuring in the browser** (section heights, gaps) before rerunning the slow checker. Each browser measure took seconds; each full check took minutes.
-- **Saving tool output to a file** and reading only the FAIL lines.
-- **Committing after each approved milestone,** so rollbacks were always one command.
-
-## 5. What didn't work
-
-- **Direction churn.** The home page went through six directions in about a week: project cards, banner landing, Pin Screen hero, Stipple hero, old-site hierarchy, then a full tasteskill rebuild. Each one was fully built, checked and then thrown away. This was the biggest cost by far.
-- **Two design skills at once.** Impeccable and tasteskill have different rules. The Impeccable hook flagged tasteskill's dealt font, and DESIGN.md went stale.
-- **React Bits against the house rules.** Most of its pieces glow, blur, tilt or use WebGL, which the style rules ban. Each one needed edits to its own code to fit, and then got removed anyway.
-- **Slow check loops.** The full tasteskill check (five screen sizes) takes 3 to 5 minutes. It ran seven times, plus three gate runs. Most of those runs fixed tablet and phone spacing.
-- **My own mistakes that cost rounds:** inline `style` values overriding the CSS I wrote three times; a duplicated import; a fix that made the hero name disappear. Each cost a rebuild and a recheck.
-- **Changes mid-run.** The reference site and the photo direction changed after research was already done, so that research was wasted.
-- **Crawling reference sites with screenshots.** Many screenshots per site to understand a layout he could have described in three lines.
-
----
-
-## 6. How to make this cheaper (tokens and time)
-
-1. **Lock the direction before any code.** Write a short `DIRECTION.md` (template in section 7) and agree on it first. Changing a direction in writing costs almost nothing; changing it after a build costs a full rebuild.
-2. **Use one design skill per project.** Pick Impeccable or tasteskill. If tasteskill stays, run `/impeccable hooks off` so the two don't argue, and drop or regenerate DESIGN.md.
-3. **Bring references as screenshots plus three bullets:** what to take, what to ignore. Drag the screenshots into the chat. That's cheaper than me crawling the site.
-4. **Put assets in one folder before starting** (for example `inbox/`): headshot, covers, logos, a text file of captions and facts. No scraping, no stock hunts.
-5. **Batch feedback.** One message with every change ("keep / change / kill" list) instead of several small ones. Interrupt a running task only for a direction change.
-6. **Ask for quick checks while iterating and a full check at the end.** Say "quick check" (one or two sizes) or "full check" (all five sizes plus the gate).
-7. **Name the scope:** "home page only", "project pages only", "whole site". Scope creep inside one request is where long turns come from.
-8. **Start a fresh session per phase** and point it at this file. A long session re-reads its whole history on every reply, so each message gets more expensive over time. Use a new session after each milestone, or `/compact`.
-9. **When you know the answer, say it as an instruction** ("make the hero headline 20% smaller on phones") instead of a question.
-10. **Skip "run the whole skill" when you don't need it.** Name the steps you want, for example "build and quick check only, no report."
-11. **Commit after each approved step** (keep doing this), so trying something bold is cheap to undo.
+**Checks done:**
+- Quick browser checks at 1440 and 390: section heights, no sideways scroll, every tap target at least 44px tall.
+- Settled shots from the skill's `shoot.mjs`, including one with reduced motion.
+- The production build passes.
+- **Not done:** the full tasteskill gate on the new pages. Run it once at the end.
 
 ---
 
-## 7. How to say what you want so the first try lands
+## 2. Decisions this session
 
-### A brief template (copy, fill in, paste)
+- **A gray wireframe came first, then styling.** He called it "drastically better" and "much cleaner". Structure got approved before any color.
+- **The PDF's blues over his red.** His call, over my note that the four blues are a common ready-made palette.
+- **Neue Haas Grotesk over Helvetica.** Inter Tight stays as the free stand-in until he licenses it.
+- **The quieter pass.** He ran `/impeccable quieter`, and the result was committed.
+- **The contact screen.** The email set huge and cropped read as "cut off". It's now "Let's talk" set big, with the email readable underneath.
+- **Motion.** He asked for React Bits plus scroll animations and wanted preview links before anything shipped.
+  - **React Bits shortlisted but not picked:** Scroll Mask ("type" mode), Loupe Image and Hover Preview. React is not installed.
+  - **Picked from the taste skill's gallery:** giant type, picture develops, line carries the colour, and iris opens.
+- **The home page studies grid was cut** for the giant type. It can come back as a second screen under the type if he misses it.
+
+## 3. What Anthony liked and didn't
+
+**Liked:**
+- The PDF as the source of the look.
+- Gray structure first.
+- Plain critique.
+- Clear multiple-choice questions with a recommended pick.
+- Approving motion from links before anything is built.
+- Plain explanations of `git push` output. He runs `git push` himself.
+
+**Didn't like (this session):** the cropped email. From earlier sessions, still true:
+- glow, blur or tilt
+- stock textures
+- long silent checks
+- deploy or domain talk before he says the site is done
+
+---
+
+## 4. Open items
+
+**Work to do:**
+1. Commit the work listed in section 1.
+2. Move `/work`, `/credits` and 404 onto `Wire.astro`. After that, check whether `Kit.astro` and the old kit files in `public/assets/` (`system.css`, `system.js`, `ui/`, `layout/`, `motion/`, `moments/pinned-chapters/`) are still used, and remove whatever isn't.
+3. **Resume screen:** half empty on desktop. Add a Skills column, or fold it into the about hero.
+4. **Lumina:** only the map exists, so its page is just a hero. It needs detail crops, the legend, the map in use.
+5. **The Jeep in the giant type** reads subtle because the photo is dark. The tiger would show through more clearly if he wants it bolder.
+6. **Docs:** `DESIGN.md` and `PRODUCT.md` still describe the old MuseoModerno, red and React Bits system. Run `/impeccable document`, or rewrite them.
+7. **Impeccable housekeeping:** it reported setup drift, which `/impeccable doctor` fixes, and an update to v4.11.1 (`npx impeccable update`). Neither has been run.
+
+**Waiting on Anthony:**
+- A photo of him DJing at Harper's, for the music screen.
+- Whether "ANTWEK" on the Midnight Manor flyer is his DJ name. If it is, it goes in the copy.
+- A Design Studies cover.
+- More Lumina images.
+- Project years, plus a few lines per project (brief, idea, decisions) to turn the project pages into short case studies.
+- Whether to license Neue Haas or keep Inter Tight. Either way, self-host the font later.
+
+**Small things to know:**
+- `.claude/launch.json` has a second preview, `moments` on port 4400. It serves the taste skill's demo gallery (`/moments/gallery.html`) for browsing only and doesn't affect the site.
+- Two design-hook exceptions are saved in `.impeccable/config.json`: Inter Tight as an intended font, and "gradient text" in `giant-type-pass/moment.css`. That one is a false alarm: the "gradient" is a flat tint over a photo.
+
+---
+
+## 5. What worked and what didn't
+
+**Worked:**
+- Up-front questions (four at once) before building.
+- A gray wireframe before styling.
+- Pulling real content and the PDF's own photo instead of placeholders.
+- Measuring in the browser with JS (section heights, overflow, tap targets) at 1440 and 390, instead of rerunning slow checks.
+- The skill's `shoot.mjs` (headless Chrome) for motion end states and reduced motion.
+- Preview links for approval: React Bits docs and GIFs, plus the local moment demos.
+
+**Didn't, and how to avoid it:**
+- **The browser pane was hidden**, so the page ran as a background page. Animations and timers slowed down, and screenshots caught the hero entrance halfway. Use `shoot.mjs` or `impeccable shot` for anything timed, or ask him to show the pane.
+- **The bleed bug.** `100%` inside a custom property resolves against the box where it's used. `margin-right: calc((var(--edge) - 100vw) / 2)` gave a 1011px image frame. The fix is `--bleed`, built from `vw` only.
+- **Buttons shrinking on phones.** `flex: 1 1 100%` on buttons in a column made them 18px tall there. Use `width: 100%` instead.
+- **Find-and-replace edits failing.** They hit duplicate matches where the phone rules repeat the desktop ones. Anchor with more context.
+- **Reading the PDF.** There's no poppler. Pages were rendered with a Swift PDFKit script, and the embedded images came out with `pypdf`.
+
+---
+
+## 6. Asking for changes (unchanged, still useful)
 
 ```
-Goal: what this page or change is for, in one line
-Pages: which pages are in scope (and which are not)
-Reference: link or screenshot + "take: …" + "ignore: …"
-Locked: things that must not change (palette, font, copy, a section)
-Avoid: things you don't want (glow, stock people, centered layouts…)
-Content: file paths or pasted text; what's real, what's a placeholder
-Done when: how you'll judge it (e.g. "work visible in first screen on phone")
-Ask first: yes/no, and how many questions max
+Goal: what this change is for, in one line
+Pages: which pages (and which not)
+Reference: screenshot + "take: …" + "ignore: …"
+Locked: what must not change (palette, font, a section)
+Avoid: what you don't want
+Content: file paths or pasted text; real or placeholder
+Done when: how you'll judge it
+Ask first: yes/no, how many questions max
 ```
 
-### Ways to give feedback
+Feedback that works: keep / change / kill lists, pointing at one thing, and "lock", "try" and "compare". Commit after each approved step.
 
-- **Keep / change / kill.** Three short lists after looking at a screenshot.
-- **Point at one thing.** "The about photo crop loses the red stripe on phones" beats "make the about section better."
-- **Score it.** "7/10. Fix the hero spacing and the footer and it's a 9."
-- **Use decision words.** "Lock" (never change again), "try" (an experiment I can drop), "compare" (show me two versions side by side before building either).
-- **Separate taste from rules.** "I like big type" is taste; "the name must be readable on a phone" is a rule. Rules get checked, taste gets proposed.
-- **Say when a change applies.** "Stop and switch" (drop the current work now) vs. "after this" (finish, then change).
-- **Show, don't describe.** A screenshot with a circle on it is worth a paragraph.
+## 7. Next steps
 
-### An example in this project's terms
-
-```
-Goal: project pages that make Vita Lenta and Twisted Toonz look strong to a creative director
-Pages: /work/vita-lenta and /work/twisted-toonz only
-Reference: [screenshot of a case study I like], take: big full-width images and short text blocks between them; ignore: their dark gradient header
-Locked: navy/cream/red, Host Grotesk, the home page
-Avoid: carousels, captions under images, any 3D or glow
-Content: inbox/vita-lenta/ (6 images + notes.txt with the brief and 3 decisions)
-Done when: each page reads as brief → idea → 3 decisions → final images, and passes a quick check at 1440 and 390
-Ask first: yes, 3 questions max
-```
-
----
-
-## 8. Good next steps
-
-1. Supply the headshot, a Design Studies cover and the per-project notes (years, brief, decisions).
-2. Turn each project page into a short case study (brief, idea, decisions) using those notes.
-3. Pick one design skill and clean up: regenerate or remove DESIGN.md, update PRODUCT.md.
-4. When Anthony says the site is done: point the domain and launch (not before).
+1. Commit, then push.
+2. Move `/work`, `/credits` and 404 to the new look.
+3. Add his photos and notes, then turn the project pages into short case studies.
+4. Fix the resume screen.
+5. Update `DESIGN.md` and `PRODUCT.md`.
+6. Run one full check (the tasteskill gate) once every page is on the new look.

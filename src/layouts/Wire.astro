@@ -1,36 +1,57 @@
 ---
-// Shell for the new home and about pages (still at /wireframe while you review).
+// Shell for the home, about and project pages.
 // Palette and type from the Personal Brand Guidelines PDF:
 //   navy #112D4E, blue #3F72AF, pale #DBE2EF, white #F9F7F7.
 // Quiet by default: white and pale carry the page, navy opens and closes it,
 // blue is the one accent (buttons, one underline). Blue is text only on white (4.6:1).
 // Inter Tight stands in for Neue Haas Grotesk (paid) until it's licensed.
 import { site } from '../data/site';
-interface Props { title: string; page: 'home' | 'about'; description: string }
-const { title, page, description } = Astro.props;
+interface Props {
+  title: string;
+  page: 'home' | 'about' | 'work';
+  description: string;
+  // Ground of the first screen, so the nav starts on the right colour (no flash on load).
+  ground?: 'navy' | 'light' | 'pale';
+  // Scroll moments this page uses (folders in public/assets/moments), preloaded and started by the loader.
+  moments?: string[];
+}
+const { title, page, description, ground = page === 'home' ? 'navy' : page === 'about' ? 'pale' : 'light', moments = [] } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex" />
   <meta name="description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content="/share.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- <link rel="canonical" href="https://anthonywekwert.com/"> once the domain points here -->
   <meta name="theme-color" content="#F9F7F7" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <title>{title}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  {moments.length > 0 && (
+    <Fragment>
+      <script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+      <link rel="modulepreload" href="/assets/moments/moments.js" />
+      <link rel="modulepreload" href="/assets/moments/lib.js" />
+      {moments.map((id) => <link rel="modulepreload" href={`/assets/moments/${id}/moment.js`} />)}
+    </Fragment>
+  )}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="nav" data-ground={page === 'home' ? 'navy' : 'pale'}>
+  <header class="nav" data-ground={ground}>
     <div class="wrap nav__in">
-      <a class="nav__mark" href="/wireframe">Anthony Wekwert</a>
+      <a class="nav__mark" href="/">Anthony Wekwert</a>
       <nav class="nav__links" aria-label="Main">
-        <a href="/wireframe#work" aria-current={page === 'home' ? 'page' : undefined}>Work</a>
-        <a href="/wireframe/about" aria-current={page === 'about' ? 'page' : undefined}>About</a>
+        <a href="/#work" aria-current={page !== 'about' ? 'page' : undefined}>Work</a>
+        <a href="/about" aria-current={page === 'about' ? 'page' : undefined}>About</a>
         {site.resume && <a href={site.resume}>Resume</a>}
         <a class="btn btn--sm btn--ghost" href="#contact">Get in touch</a>
       </nav>
@@ -87,6 +108,7 @@ const { title, page, description } = Astro.props;
       }, 3400);
     }
   </script>
+  {moments.length > 0 && <script is:inline type="module" src="/assets/moments/moments.js"></script>}
 </body>
 </html>
 
@@ -98,6 +120,9 @@ const { title, page, description } = Astro.props;
     --bleed: calc((100vw - min(1200px, 100vw - 96px)) / -2);
     --sans: "Inter Tight", "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
     --ease: cubic-bezier(.25, 1, .5, 1); /* ease-out-quart */
+    /* Tokens the taste-skill moments read, mapped to this palette. Square corners, blue accent. */
+    --bg: var(--white); --ink: var(--navy); --surface: var(--pale); --accent: var(--blue);
+    --r-lg: 0px; --display-weight: 700; --t-lead: 20px; --s-4: 24px; --s-7: 64px; --s-8: 96px;
     scrollbar-color: #9AA8BC transparent;
   }
   * { box-sizing: border-box; }
@@ -117,11 +142,12 @@ const { title, page, description } = Astro.props;
   .g-navy :focus-visible, .nav[data-ground="navy"] :focus-visible { outline-color: var(--pale); }
 
   /* Grounds. Secondary text and rules are solid tints of each ground, never see-through. */
-  .g-navy  { background: var(--navy);  color: var(--white); --soft: #B4C0D3; --rule: #2E4766; }
-  .g-light { background: var(--white); color: var(--navy);  --soft: #4A5D73; --rule: #D9DEE6; }
-  .g-pale  { background: var(--pale);  color: var(--navy);  --soft: #3E5068; --rule: #BCC6D6; }
+  .g-navy  { background: var(--navy);  color: var(--white); --soft: #B4C0D3; --rule: #2E4766; --bg: var(--navy); --ink: var(--white); --accent: var(--pale); }
+  .g-light { background: var(--white); color: var(--navy);  --soft: #4A5D73; --rule: #D9DEE6; --bg: var(--white); --ink: var(--navy); }
+  .g-pale  { background: var(--pale);  color: var(--navy);  --soft: #3E5068; --rule: #BCC6D6; --bg: var(--pale); --ink: var(--navy); --surface: var(--white); }
   /* Two screens of the same ground in a row get a hairline between them. */
   .g-light + .g-light, .g-pale + .g-pale { border-top: 1px solid var(--rule); }
+  main:has(> section.g-navy:last-child) + .close { border-top: 1px solid #2E4766; }
 
   /* Nav: follows the ground under it */
   .nav { position: fixed; inset: 0 0 auto; height: 72px; z-index: 10; background: var(--white); color: var(--navy); border-bottom: 1px solid #D9DEE6; transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease); }
@@ -134,7 +160,7 @@ const { title, page, description } = Astro.props;
   .nav__links a:not(.btn):hover, .nav__links a[aria-current] { background-size: 100% 1px; }
 
   /* One section per screen */
-  main > section, .close { position: relative; height: 100svh; padding: 120px 0 72px; overflow: clip; }
+  main > section, .close { position: relative; height: calc(var(--h, 1) * 100svh); padding: 120px 0 72px; overflow: clip; }
   main > section > .wrap, .close > .wrap { height: 100%; }
 
   .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
