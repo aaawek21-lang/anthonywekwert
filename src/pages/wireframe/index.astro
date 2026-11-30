@@ -7,8 +7,11 @@ import Site from '../../layouts/Site.astro';
 import { about } from '../../data/site';
 import { pic } from '../../lib/pic';
 import street from '../../assets/about/anthony-street.jpg';
+import heroShot from '../../assets/about/hero.jpg';
 
 const me = await pic(street, [800, 1200, 1350]);
+// Headshot for the hero: landscape, Anthony on the right, plain gray on the left for the type.
+const head = await pic(heroShot, [800, 1200, 1600, 2000]);
 
 const projects = (await getCollection('projects', ({ data }) => !data.hide)).sort((a, b) => a.data.order - b.data.order);
 const cards = await Promise.all(
@@ -38,10 +41,10 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
 ---
 <Site title="Wireframe: home" ground="dark" contactNo="06">
 
-  <!-- Hero: the surname set big and sitting low on the strip, the photo above and to the right -->
+  <!-- Hero: the headshot fills the screen; the surname sits low over the plain gray on the left -->
   <section class="hero g-dark" data-ground="dark" aria-labelledby="hero-h">
     <div class="hero__photo">
-      <img src={me.src} srcset={me.srcset} sizes="62vw" width={me.width} height={me.height} alt="" fetchpriority="high" />
+      <img src={head.src} srcset={head.srcset} sizes="100vw" width={head.width} height={head.height} alt="" fetchpriority="high" />
     </div>
     <h1 id="hero-h" class="hero__name" aria-label="Anthony Wekwert">
       {[...'WEKWERT'].map((ch) => <span class="hero__ch" aria-hidden="true">{ch}</span>)}
@@ -179,10 +182,11 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
 </Site>
 
 <style is:global>
-  /* Hero. The photo stops above a flat strip so the small text never sits on it. */
+  /* Hero. The headshot fills the screen under the nav. Its left side is plain backdrop,
+     so the name and the small text sit on it and stay readable. */
   .hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; }
-  .hero__photo { position: absolute; inset: 64px 0 136px 38%; }
-  .hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; filter: grayscale(1) contrast(1.05) brightness(.75); }
+  .hero__photo { position: absolute; inset: 64px 0 0 0; background: #3A3A3A; }
+  .hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 80% 25%; filter: grayscale(1); }
   .hero__name { position: absolute; z-index: 1; left: calc(var(--gutter) - 0.03em); bottom: 150px; font-size: 19vw; margin: 0; white-space: nowrap; font-family: var(--disp); font-stretch: 62%; font-weight: 800; line-height: .8; letter-spacing: -0.02em; color: #F2F2F2; }
   .hero__ch { display: inline-block; font-variation-settings: "wght" var(--w, 800); transition: font-variation-settings .25s var(--ease); }
 
@@ -231,7 +235,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   .xp__role { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
 
   @media (max-width: 767px) {
-    .hero__photo { inset: 64px 0 220px 0; }
+    .hero__photo img { object-position: 90% 25%; }
     .hero__name { font-size: 24vw; left: calc(20px - 0.03em); bottom: 236px; }
     .hero__foot { grid-template-columns: 1fr; gap: 12px; bottom: 28px; }
     .hero__scroll { display: none; }

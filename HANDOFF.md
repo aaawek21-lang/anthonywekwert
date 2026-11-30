@@ -12,7 +12,7 @@ Anthony asked to rebuild the site on the layout and interactions of leandropuca.
 - Work now lives in `src/content/projects/` and `src/content/studies/` (Astro content collections, schema in `src/content.config.ts`). `ADDING-WORK.md` explains it in plain words. The old pages still read `src/data/projects.ts` and `src/assets/work/`, so the images exist in both places until the switch.
 - His answers so far: mixed navy and white screens; a condensed display face for big headings (Archivo is the stand-in); hero is his surname, smaller, sitting low on the bottom strip (he picked version B of three); Studies groups are Posters, Graphics, Photography; extra sections are the giant list and process cards.
 - Preview server: `wireframe` in `.claude/launch.json`, port 4322, run with `--ignore-lock` so it can sit next to another session's server.
-- He's making a hero photo with Higgsfield.
+- Hero photo: `src/assets/about/hero.jpg`, an AI headshot he made with Higgsfield after several rounds (earlier ones looked older and too polished). It fills the hero; the About section still uses the real street photo.
 
 ## 1. Where things stand
 
