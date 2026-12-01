@@ -13,4 +13,5 @@ items:
     title: Piece name
     note: Poster, 2026
     alt: What the image shows
+    # wide: true    # add this to a wide piece (a map, a spread) to give it the full width
 ---

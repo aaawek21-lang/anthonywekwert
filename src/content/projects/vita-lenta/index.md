@@ -11,22 +11,6 @@ tags: [Identity, Packaging, Motion]
 cover: ./cover.jpg
 coverAlt: Vita Lenta paper cups in deep red and charcoal with the VL monogram and olive branch
 
-overview:
-  headline: A rebellious return to the slow life.
-  body: "[Your words: what Vita Lenta is, who it's for, in two or three sentences.]"
-brief:
-  headline: "[Your words: the problem in one line]"
-  body: "[Your words: what the class asked for, and what made it hard.]"
-approach:
-  headline: "[Your words: the idea in one line]"
-  steps:
-    - title: "[Step one]"
-      body: "[A sentence or two.]"
-    - title: "[Step two]"
-      body: "[A sentence or two.]"
-    - title: "[Step three]"
-      body: "[A sentence or two.]"
-
 images:
   - video: ./film.mp4
     poster: ./film-poster.jpg

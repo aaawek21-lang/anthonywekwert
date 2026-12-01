@@ -1,7 +1,6 @@
 ---
 // The home page. Cards come from src/content/projects,
 // the Studies list from src/content/studies (see ADDING-WORK.md).
-// Copy marked "draft" is mine, for Anthony to rewrite.
 import { getCollection } from 'astro:content';
 import Site from '../layouts/Site.astro';
 import { about } from '../data/site';
@@ -42,7 +41,7 @@ const n = String(cards.length).padStart(2, '0');
 const few = cards.length <= 3;
 const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
 ---
-<Site title="Anthony Wekwert: brand designer and art director" description="Anthony Wekwert is a brand designer and art director finishing a BA in Creative Advertising at Michigan State in May 2027." ground="dark" contactNo="06" contactGround="light">
+<Site title="Anthony Wekwert: brand designer and art director" description="Anthony Wekwert is a brand designer and art director finishing a BA in Creative Advertising at Michigan State in May 2027." ground="dark" contactNo="05" contactGround="dark">
 
   <!-- Hero: the headshot fills the screen; the surname sits low over the plain gray on the left -->
   <section class="hero g-dark" data-ground="dark" aria-labelledby="hero-h">
@@ -119,7 +118,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
         <div class="about__photo">
           <img src={me.src} srcset={me.srcset} sizes="(max-width: 767px) 90vw, 30vw" width={me.width} height={me.height} alt="Anthony Wekwert on a city street" loading="lazy" />
         </div>
-        <p class="t-body">I'm a senior in Creative Advertising at Michigan State, graduating May 2027. I run brand and social for the Alpha Sigma Phi chapter, and I spent last summer at Get Up Creative.</p>
+        <p class="t-body">Last summer I was a graphic design and production assistant at Get Up Creative. At Alpha Sigma Phi I made the chapter's phoenix logo and cut our fall recruitment video.</p>
         <p class="t-body">Most weekends I'm DJing at Harper's in East Lansing. When I'm not, I'm producing minimal deep tech or watching the Pistons.</p>
         <ul class="pills">
           {skills.map((s) => <li>{s}</li>)}
@@ -130,7 +129,6 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
         <li><b class="d" data-count="2">2</b><span>Addy awards, 2026</span></li>
         <li><b class="d" data-count="3">3</b><span>Dean's List terms</span></li>
         <li><b class="d" data-count="2" data-suffix="+">2+</b><span>Years DJing at Harper's</span></li>
-        <li><b class="d">00</b><span>Your number here</span></li>
       </ul>
     </div>
   </section>
@@ -149,35 +147,6 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
           </li>
         ))}
       </ul>
-    </div>
-  </section>
-
-  <!-- 05 Process -->
-  <section id="process" class="process g-dark pad" data-ground="dark" aria-labelledby="process-h">
-    <div class="wrap">
-      <p class="label"><i></i><span>05</span> How I work</p>
-      <h2 id="process-h" class="vh">How I work</h2>
-      <ol class="steps">
-        <li class="step">
-          <b class="step__n d">01</b>
-          <h3 class="step__h d">Look</h3>
-          <p class="t-body">I start with the brand's world. Who buys it, where it sits on the shelf, what everyone else is doing. Then I find the one thing it can own.</p>
-          <span class="t-small">Research</span>
-        </li>
-        <li class="step">
-          <b class="step__n d">02</b>
-          <h3 class="step__h d">Make</h3>
-          <p class="t-body">Sketches first, then type and color. I build the mark and the rules around it so it holds up on a can, a poster or a phone.</p>
-          <span class="t-small">Illustrator, Photoshop</span>
-        </li>
-        <li class="step">
-          <b class="step__n d">03</b>
-          <h3 class="step__h d">Finish</h3>
-          <p class="t-body">Mockups, motion and the small fixes. I check it at real size before I call it done.</p>
-          <span class="t-small">After Effects</span>
-        </li>
-      </ol>
-      <p class="draft">Draft copy</p>
     </div>
   </section>
 
@@ -217,7 +186,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   .about__grid .pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   @media (max-width: 999px) { .about__grid .pills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .about__grid .pills li { text-align: center; white-space: nowrap; }
-  .stats { margin-top: 96px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; border-top: 1px solid var(--rule); padding-top: 32px; }
+  .stats { margin-top: 96px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; border-top: 1px solid var(--rule); padding-top: 32px; }
   .stats b { display: block; font-size: clamp(72px, 8vw, 120px); font-variant-numeric: tabular-nums; }
   .stats span { display: block; margin-top: 12px; font-size: 14px; color: var(--soft); }
 
@@ -262,7 +231,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
     .about__grid { margin-top: 56px; }
     .about__photo { grid-row: auto; }
     .about__grid .pills { grid-column: auto; }
-    .stats { grid-template-columns: 1fr 1fr; margin-top: 56px; }
+    .stats { gap: 16px; margin-top: 56px; }
     .work__pin { position: static; height: auto; padding: 104px 0 80px; }
     .work__head { align-items: flex-start; flex-direction: column; }
     .work__rail { padding: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }

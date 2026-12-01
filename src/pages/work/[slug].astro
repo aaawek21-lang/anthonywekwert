@@ -1,12 +1,13 @@
 ---
 // A project page, one per folder in src/content/projects.
 // Order: hero (title, facts, cover), then whichever of these the project's index.md fills in,
-// numbered as they appear: Overview, The brief, Approach, The work (images and videos in a grid
-// that keeps every piece at its own shape: each row shares one height, so nothing is cropped).
+// numbered as they appear: Overview, The brief, Approach, The work (a React Bits Scroll Stack,
+// one piece per card, see src/components/WorkStack.tsx).
 // Then the next project and the shared contact close. Grounds alternate dark and light.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Site from '../../layouts/Site.astro';
 import { pic } from '../../lib/pic';
+import WorkStack, { type WorkPiece } from '../../components/WorkStack';
 
 export async function getStaticPaths() {
   const all = (await getCollection('projects', ({ data }) => !data.hide)).sort((a, b) => a.data.order - b.data.order);
@@ -34,35 +35,17 @@ const videoUrl = (rel: string) => {
   return url;
 };
 
-const shots = await Promise.all(
-  d.images.map(async (s) => {
+const shots: WorkPiece[] = await Promise.all(
+  d.images.map(async (s): Promise<WorkPiece> => {
+    const text = { alt: s.alt, title: s.title, caption: s.caption };
     if (s.image) {
       const img = await pic(s.image, [800, 1200, 1600, 2000]);
-      return { ...s, img, src: '', posterSrc: '', ar: img.width / img.height };
+      return { kind: 'image', src: img.src, srcset: img.srcset, ar: img.width / img.height, ...text };
     }
-    const posterSrc = s.poster ? (await pic(s.poster, [1600])).src : '';
-    return { ...s, img: null, src: videoUrl(s.video!), posterSrc, ar: s.ratio };
+    const poster = s.poster ? (await pic(s.poster, [1600])).src : undefined;
+    return { kind: 'video', src: videoUrl(s.video!), poster, loop: s.loop, ar: s.ratio, ...text };
   }),
 );
-
-// Pack the pieces into rows. A row closes once its shapes add up to about a 2.6:1 strip
-// (roughly 500px tall across the page); a wide piece gets a row to itself. A last row that
-// can't fill the strip keeps that height instead of stretching, so a lone piece never blows up.
-type Shot = (typeof shots)[number];
-const STRIP = 2.6;
-const rows: { items: Shot[]; fill: number }[] = [];
-let row: Shot[] = [];
-const sum = (r: Shot[]) => r.reduce((a, b) => a + b.ar, 0);
-for (const sh of shots) {
-  if (sh.wide) {
-    if (row.length) { rows.push({ items: row, fill: Math.min(1, sum(row) / STRIP) }); row = []; }
-    rows.push({ items: [sh], fill: 1 });
-    continue;
-  }
-  row.push(sh);
-  if (sum(row) >= STRIP * 0.9) { rows.push({ items: row, fill: 1 }); row = []; }
-}
-if (row.length) rows.push({ items: row, fill: Math.min(1, sum(row) / STRIP) });
 
 const facts = [
   ['Role', d.role],
@@ -152,36 +135,12 @@ const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark'
   )}
 
   {shots.length > 0 && (
-    <section class={`cs pad g-${ground('work')}`} data-ground={ground('work')} aria-labelledby="wk-h">
+    <section class={`cs cs--work pad g-${ground('work')}`} data-ground={ground('work')} aria-labelledby="wk-h">
       <div class="wrap">
         <p class="label"><i></i><span>{no('work')}</span> The work</p>
         <h2 id="wk-h" class="vh">The work</h2>
-        <div class="jgrid">
-          {rows.map((r) => (
-            <div class="jrow" style={`--fill: ${r.fill}`}>
-              {r.items.map((s) => (
-                <figure class="jit" style={`--ar: ${s.ar}`}>
-                  <div class="jit__media">
-                    {s.img ? (
-                      <img src={s.img.src} srcset={s.img.srcset} sizes={`(max-width: 767px) 90vw, ${Math.round((s.ar / sum(r.items)) * 100 * r.fill)}vw`} width={s.img.width} height={s.img.height} alt={s.alt} loading="lazy" decoding="async" />
-                    ) : s.loop ? (
-                      <video src={s.src} poster={s.posterSrc || undefined} muted loop playsinline preload="metadata" data-loop aria-label={s.alt || undefined}></video>
-                    ) : (
-                      <video src={s.src} poster={s.posterSrc || undefined} controls playsinline preload="none" aria-label={s.alt || undefined}></video>
-                    )}
-                  </div>
-                  {(s.title || s.caption) && (
-                    <figcaption>
-                      {s.title && <b>{s.title}</b>}
-                      {s.caption && <span class="t-small">{s.caption}</span>}
-                    </figcaption>
-                  )}
-                </figure>
-              ))}
-            </div>
-          ))}
-        </div>
       </div>
+      <WorkStack client:visible pieces={shots} />
     </section>
   )}
 
@@ -218,14 +177,20 @@ const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark'
   .cs__h--wide { max-width: 20ch; margin-bottom: 56px; }
   .cs__body { font-size: 18px; line-height: 1.6; color: var(--soft); padding-top: 60px; max-width: 40ch; }
 
-  /* The work: rows share one height; each piece's width follows its own shape, so nothing is cropped */
-  .jgrid { display: flex; flex-direction: column; gap: 24px; }
-  .jrow { display: flex; gap: 24px; width: calc(var(--fill) * 100%); }
-  .jit { flex: var(--ar) 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-  .jit__media { aspect-ratio: var(--ar); background: var(--panel); overflow: hidden; }
-  .jit__media img, .jit__media video { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .jit figcaption { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; }
-  .jit figcaption b { font-weight: 500; }
+  /* The work: the Scroll Stack runs the full width of the section, cards on the panel color */
+  .cs--work { padding-bottom: 0; }
+  .wstack { margin-top: 32px; color: inherit; }
+  .wstack .scroll-stack-pin { padding: 0 var(--gutter); }
+  .wcard { margin: 0; height: 100%; display: flex; flex-direction: column; background: var(--panel); }
+  /* The piece fills the space above the caption and is scaled to fit inside it, whole */
+  .wcard__media { flex: 1; min-height: 0; position: relative; }
+  .wcard__media img, .wcard__media video { position: absolute; inset: 24px; width: calc(100% - 48px); height: calc(100% - 48px); object-fit: contain; }
+  .wcard__cap { display: flex; align-items: baseline; gap: 20px; padding: 16px 24px 20px; border-top: 1px solid var(--rule); font-size: 15px; }
+  .wcard__cap b { font-weight: 500; }
+  .wcard__cap .t-small { margin-left: auto; }
+  .wcard__n { font-size: 28px; line-height: 1; }
+  .wcard__n i { font-style: normal; opacity: .45; font-size: .6em; margin-left: 2px; }
+  .wstack .scroll-stack-hud { bottom: 12px; }
 
   .nx__title { display: inline-block; font-size: clamp(96px, 16vw, 260px); line-height: .82; text-decoration: none; }
   .nx__line { margin-top: 20px; }
@@ -237,10 +202,18 @@ const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark'
     .ph__cover { margin-top: 40px; width: var(--edge); }
     .cs__split { grid-template-columns: 1fr; gap: 24px; }
     .cs__body { padding-top: 0; }
-    .jgrid { gap: 32px; }
-    .jrow { flex-direction: column; width: 100%; gap: 32px; }
-    .jit { flex: none; }
-    .jit figcaption { flex-direction: column; gap: 4px; }
+    /* Phones: no stacking. The stack's inline sizes and motion are overridden, so the cards
+       run down the page one after another, each card as tall as its piece. */
+    .wstack { height: auto !important; }
+    .wstack .scroll-stack-pin { position: static; height: auto; overflow: visible; display: block; }
+    .wstack .scroll-stack-frame { height: auto !important; display: flex; flex-direction: column; gap: 24px; }
+    .wstack .scroll-stack-slot { position: static; transform: none !important; opacity: 1 !important; filter: none !important; clip-path: none !important; visibility: visible !important; will-change: auto; }
+    .wstack .scroll-stack-hud { display: none; }
+    .wcard { height: auto; }
+    .wcard__media { flex: none; aspect-ratio: var(--ar); margin: 12px; }
+    .wcard__media img, .wcard__media video { inset: 0; width: 100%; height: 100%; }
+    .wcard__cap { flex-wrap: wrap; gap: 4px 12px; padding: 12px 16px 14px; }
+    .wcard__cap .t-small { margin-left: 0; width: 100%; }
     .nx__foot { flex-direction: column; gap: 0; }
   }
 </style>

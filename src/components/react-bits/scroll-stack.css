@@ -1,0 +1,223 @@
+.scroll-stack {
+  position: relative;
+  width: 100%;
+}
+
+.scroll-stack-pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.scroll-stack-frame {
+  position: relative;
+  width: 100%;
+}
+
+.scroll-stack-slot {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.scroll-stack-card {
+  position: relative;
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border: 1px solid #e5e5e5;
+  background: #f5f5f5;
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+}
+
+.scroll-stack-image {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.scroll-stack-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.85),
+    rgb(0 0 0 / 0.35) 50%,
+    rgb(0 0 0 / 0.1)
+  );
+}
+
+.scroll-stack-index {
+  position: absolute;
+  right: 1.25rem;
+  top: 1.25rem;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: #a3a3a3;
+}
+
+.scroll-stack-index.is-over {
+  color: rgb(255 255 255 / 0.55);
+}
+
+.scroll-stack-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+}
+
+.scroll-stack-eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #737373;
+}
+
+.scroll-stack-eyebrow.is-over {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.scroll-stack-title {
+  max-width: 22ch;
+  margin: 0;
+  text-wrap: balance;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #171717;
+}
+
+.scroll-stack-title.is-over {
+  color: #ffffff;
+}
+
+.scroll-stack-body {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: #525252;
+}
+
+.scroll-stack-body.is-over {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.scroll-stack-hud {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.scroll-stack-rail {
+  position: relative;
+  height: 1px;
+  width: 7rem;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.scroll-stack-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: currentColor;
+}
+
+.scroll-stack-count {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+@media (min-width: 640px) {
+  .scroll-stack-pin {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .scroll-stack-index {
+    right: 1.75rem;
+    top: 1.75rem;
+  }
+
+  .scroll-stack-copy {
+    gap: 1rem;
+    padding: 2.25rem;
+  }
+
+  .scroll-stack-title {
+    font-size: 1.875rem;
+  }
+
+  .scroll-stack-body {
+    font-size: 1rem;
+  }
+
+  .scroll-stack-hud {
+    bottom: 2rem;
+  }
+
+  .scroll-stack-rail {
+    width: 11rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .scroll-stack-title {
+    font-size: 2.25rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .scroll-stack-card {
+    border-color: #262626;
+    background: #171717;
+  }
+
+  .scroll-stack-index {
+    color: #737373;
+  }
+
+  .scroll-stack-eyebrow {
+    color: #a3a3a3;
+  }
+
+  .scroll-stack-title {
+    color: #ffffff;
+  }
+
+  .scroll-stack-body {
+    color: #a3a3a3;
+  }
+}

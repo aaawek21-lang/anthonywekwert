@@ -83,6 +83,8 @@ const studies = defineCollection({
             // Small text under the piece, e.g. "Poster, 2025".
             note: z.string().default(''),
             alt: z.string().default(''),
+            // true gives a wide piece (a map, a spread) the full width so its detail stays readable.
+            wide: z.boolean().default(false),
           }),
         )
         .default([]),

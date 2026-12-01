@@ -1,6 +1,8 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
+import react from '@astrojs/react';
+
 // https://astro.build/config
 export default defineConfig({
   // Old addresses that now live as sections of the home page, plus the preview address
@@ -10,4 +12,6 @@ export default defineConfig({
     '/work': '/#work',
     '/wireframe': '/',
   },
+
+  integrations: [react()],
 });

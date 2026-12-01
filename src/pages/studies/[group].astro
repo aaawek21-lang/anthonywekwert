@@ -17,7 +17,34 @@ interface Props {
 }
 const { group, others } = Astro.props;
 const d = group.data;
-const items = await Promise.all(d.items.map(async (it) => ({ ...it, img: await pic(it.image, [480, 800, 1200]) })));
+const all = await Promise.all(
+  d.items.map(async (it, i) => {
+    const ar = it.image.width / it.image.height;
+    const wide = it.wide || ar >= 1.4;
+    return { ...it, n: String(i + 1).padStart(2, '0'), ar, wide, img: await pic(it.image, wide ? [800, 1200, 1800, 2400] : [480, 800, 1200, 1600]) };
+  }),
+);
+type Piece = (typeof all)[number];
+
+// The first piece leads, big. The rest pack into rows that share one height, each piece as wide
+// as its shape needs, so nothing is cropped. A row closes once its shapes add up to about a
+// 2.2:1 strip; a wide piece gets a row to itself. A short last row joins the last full row.
+const [lead, ...rest] = all;
+const STRIP = 2.2;
+const sum = (r: Piece[]) => r.reduce((a, b) => a + b.ar, 0);
+const rows: Piece[][] = [];
+let row: Piece[] = [];
+for (const it of rest) {
+  if (it.wide) { rows.push([it]); continue; }
+  row.push(it);
+  if (sum(row) >= STRIP * 0.9) { rows.push(row); row = []; }
+}
+if (row.length) {
+  const prev = [...rows].reverse().find((r) => !r[0].wide);
+  if (sum(row) < STRIP * 0.6 && prev) prev.push(...row);
+  else rows.push(row);
+}
+const items = all;
 const otherRows = await Promise.all(
   others.map(async (g) => ({ g, peek: g.data.items[0] ? (await pic(g.data.items[0].image, [480])).src : '' })),
 );
@@ -34,16 +61,31 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
       <h1 id="gh-h" class="gh__title d">{d.title}</h1>
       {d.blurb && <p class="t-lead gh__blurb">{d.blurb}</p>}
 
-      <ul class="pieces">
-        {items.map((it) => (
-          <li>
-            <figure>
-              <img src={it.img.src} srcset={it.img.srcset} sizes="(max-width: 767px) 90vw, (max-width: 1100px) 45vw, 30vw" width={it.img.width} height={it.img.height} alt={it.alt || it.title} loading="lazy" decoding="async" />
-              <figcaption><b>{it.title}</b>{it.note && <span class="t-small">{it.note}</span>}</figcaption>
-            </figure>
-          </li>
+      {lead && (
+        <figure class={`lead${lead.wide ? ' lead--wide' : ''}`} style={`--ar: ${lead.ar}`}>
+          <div class="lead__media">
+            <img src={lead.img.src} srcset={lead.img.srcset} sizes={lead.wide ? '(max-width: 767px) 90vw, 1320px' : '(max-width: 767px) 90vw, 60vw'} width={lead.img.width} height={lead.img.height} alt={lead.alt || lead.title} fetchpriority="high" decoding="async" />
+          </div>
+          <figcaption class="lead__cap">
+            <span class="pn d">{lead.n}</span>
+            <b class="lead__title d">{lead.title}</b>
+            {lead.note && <span class="t-small">{lead.note}</span>}
+          </figcaption>
+        </figure>
+      )}
+
+      <div class="prows">
+        {rows.map((r) => (
+          <div class={`prow${r[0].wide ? ' prow--wide' : ''}`} style={`--sum: ${sum(r)}; --n: ${r.length}`}>
+            {r.map((it) => (
+              <figure class="pc" style={`--ar: ${it.ar}`}>
+                <img src={it.img.src} srcset={it.img.srcset} sizes={r[0].wide ? '(max-width: 767px) 90vw, 1320px' : `(max-width: 767px) 90vw, ${Math.round((it.ar / sum(r)) * 92)}vw`} width={it.img.width} height={it.img.height} alt={it.alt || it.title} loading="lazy" decoding="async" />
+                <figcaption><span class="pn d">{it.n}</span><b>{it.title}</b>{it.note && <span class="t-small">{it.note}</span>}</figcaption>
+              </figure>
+            ))}
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
   </section>
 
@@ -73,16 +115,41 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   .gh__top { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
   .gh__title { font-size: clamp(96px, 16vw, 260px); margin-top: 32px; line-height: .82; }
   .gh__blurb { margin-top: 24px; }
-  /* Columns keep every piece at its own shape: posters stay tall, maps stay wide */
-  .pieces { margin-top: 80px; columns: 3; column-gap: 24px; }
-  .pieces li { break-inside: avoid; margin-bottom: 40px; }
-  .pieces img { width: 100%; }
-  .pieces figcaption { display: flex; justify-content: space-between; gap: 16px; padding-top: 12px; font-size: 15px; }
-  .pieces figcaption b { font-weight: 500; }
+  /* Lead: the first piece, as tall as the screen allows, with its number and name beside it */
+  .lead { margin: 80px 0 0; display: flex; gap: 32px; align-items: flex-end; }
+  .lead__media { flex: none; width: min(66%, calc(84svh * var(--ar))); aspect-ratio: var(--ar); background: var(--panel); }
+  .lead:not(.lead--wide) .lead__cap { flex: 0 1 360px; }
+  .lead__media img { display: block; width: 100%; height: 100%; }
+  .lead__cap { display: flex; flex-direction: column; gap: 10px; padding-bottom: 4px; border-top: 1px solid var(--rule); padding-top: 16px; }
+  .lead__cap .pn { font-size: clamp(64px, 6vw, 96px); line-height: .85; color: var(--acc); }
+  .lead__title { font-size: clamp(32px, 3vw, 48px); line-height: .95; font-weight: inherit; }
+  /* A wide lead takes the full width, with its caption in a row underneath */
+  .lead--wide { flex-direction: column; align-items: stretch; gap: 16px; }
+  .lead--wide .lead__media { width: min(100%, calc(80svh * var(--ar))); }
+  .lead--wide .lead__cap { flex-direction: row; align-items: baseline; gap: 20px; }
+  .lead--wide .lead__cap .pn { font-size: 40px; }
+  .lead--wide .lead__cap .t-small { margin-left: auto; }
 
-  @media (max-width: 1100px) { .pieces { columns: 2; } }
+  /* The rest: rows that share one height. A row never gets taller than about three quarters
+     of the screen; when it would, it narrows and sits left, leaving air on the right. */
+  .prows { margin-top: 120px; display: flex; flex-direction: column; gap: 72px; }
+  .prow { display: flex; gap: 24px; width: min(100%, calc(72svh * var(--sum) + (var(--n) - 1) * 24px)); }
+  .prow--wide { width: min(100%, calc(80svh * var(--sum))); }
+  .pc { margin: 0; flex: var(--ar) 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .pc img { display: block; width: 100%; aspect-ratio: var(--ar); height: auto; background: var(--panel); }
+  .pc figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 15px; }
+  .pc figcaption b { font-weight: 500; }
+  .pc figcaption .t-small { width: 100%; }
+  .pn { font-size: 20px; line-height: 1; }
+
   @media (max-width: 767px) {
     .gh { padding: 96px 0 72px; }
-    .pieces { columns: 1; margin-top: 48px; }
+    .lead { margin-top: 48px; flex-direction: column; align-items: stretch; gap: 16px; }
+    .lead__media, .lead--wide .lead__media { width: 100%; }
+    .lead:not(.lead--wide) .lead__cap { flex: none; }
+    .lead__cap .pn { font-size: 56px; }
+    .prows { margin-top: 64px; gap: 40px; }
+    .prow, .prow--wide { flex-direction: column; width: 100%; gap: 40px; }
+    .pc { flex: none; }
   }
 </style>
