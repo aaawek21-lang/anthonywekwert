@@ -1,5 +1,5 @@
-// One <img> with a WebP srcset at the given widths (Astro's image pipeline). Used by every page
-// built on the Kit layout, since the kit's CSS styles plain <img> children, not <picture>.
+// One <img> with a WebP srcset at the given widths (Astro's image pipeline). Used by every page,
+// so every picture is a plain <img> the CSS can size.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 

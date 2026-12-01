@@ -1,157 +1,267 @@
 ---
-// New home page, styled from the brand guidelines PDF. Five screens plus the shared close.
-// Grounds alternate navy / white / pale so each project reads as its own screen.
-import Wire from '../layouts/Wire.astro';
-import { projects } from '../data/projects';
-import { workImage } from '../lib/images';
-import { pic } from '../lib/pic';
+// The home page. Cards come from src/content/projects,
+// the Studies list from src/content/studies (see ADDING-WORK.md).
+// Copy marked "draft" is mine, for Anthony to rewrite.
+import { getCollection } from 'astro:content';
+import Site from '../layouts/Site.astro';
 import { about } from '../data/site';
+import { pic } from '../lib/pic';
 import street from '../assets/about/anthony-street.jpg';
+import heroShot from '../assets/about/hero.jpg';
 
-const p = Object.fromEntries(projects.map((x) => [x.slug, x]));
-const img = (path: string, widths = [480, 800, 1200, 1600]) => pic(workImage(path), widths);
+const me = await pic(street, [800, 1200, 1350]);
+// Headshot for the hero: landscape, Anthony on the right, plain gray on the left for the type.
+const head = await pic(heroShot, [800, 1200, 1600, 2000]);
 
-const vl = p['vita-lenta'];
-const tt = p['twisted-toons'];
-const ds = p['design-studies'];
+const projects = (await getCollection('projects', ({ data }) => !data.hide)).sort((a, b) => a.data.order - b.data.order);
+const cards = await Promise.all(
+  projects.map(async (p) => ({ p, img: p.data.cover ? await pic(p.data.cover, [480, 800]) : null })),
+);
 
-const hero = await img(vl.image);
-const vlLead = await img('/work/vita-lenta/slide-14.jpg');
-const cans = await Promise.all([
-  { src: tt.image, alt: tt.imageAlt },
-  tt.gallery[0],
-  tt.gallery[1],
-].map(async (s) => ({ ...(await img(s.src, [400, 800])), alt: s.alt })));
-// The Jeep shows through the giant "Studies and photos" type (moment: giant-type-pass).
-// It wants a mid-to-dark photo; the lower half is what shows.
-const jeep = await img('/work/photography/img-2661.jpg', [1600]);
-const me = await pic(street, [480, 800, 1200]);
+const groups = (await getCollection('studies', ({ data }) => !data.hide)).sort((a, b) => a.data.order - b.data.order);
+const studyRows = await Promise.all(
+  groups.map(async (g) => ({ g, peek: g.data.items[0] ? (await pic(g.data.items[0].image, [480])).src : '' })),
+);
+
 const exp = about.sections.find((s) => s.heading === 'Experience')!.items;
+const edu = about.sections.find((s) => s.heading === 'Education')!.items[0];
 const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
+const timeline = [
+  { when: exp[0].when, role: exp[0].detail, org: exp[0].name },
+  { when: exp[1].when, role: exp[1].detail, org: exp[1].name },
+  { when: exp[2].when, role: exp[2].detail, org: exp[2].name },
+  { when: edu.when, role: 'BA, Creative Advertising', org: 'Michigan State University' },
+  { when: ach[0].when, role: ach[0].name, org: ach[0].detail },
+  { when: ach[1].when, role: ach[1].name, org: ach[1].detail },
+];
+
+const skills = ['Brand identity', 'Packaging', 'Art direction', 'Social', 'Typography', 'Illustration', 'Motion', 'Photography', 'Illustrator', 'Photoshop', 'After Effects'];
+const n = String(cards.length).padStart(2, '0');
+// With three or fewer projects there's nothing to slide: the cards share the width instead.
+const few = cards.length <= 3;
+const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
 ---
-<Wire title="Anthony Wekwert: brand designer in East Lansing" page="home" moments={['giant-type-pass']}
-  description="Anthony Wekwert, brand designer and Creative Advertising senior at Michigan State. Packaging, identity and wayfinding. Open to full-time roles from May 2027.">
+<Site title="Anthony Wekwert: brand designer and art director" description="Anthony Wekwert is a brand designer and art director finishing a BA in Creative Advertising at Michigan State in May 2027." ground="dark" contactNo="06">
 
-  <!-- 01 Hero: name first, PDF slide 1 -->
-  <section class="g-navy" aria-labelledby="hero-h">
-    <div class="wrap grid full">
-      <div class="hero__text" data-enter>
-        <p class="t-small hero__meta">East Lansing, MI<br />Open to work May 2027</p>
-        <h1 id="hero-h" class="t-giant">Anthony<br />Wekwert</h1>
+  <!-- Hero: the headshot fills the screen; the surname sits low over the plain gray on the left -->
+  <section class="hero g-dark" data-ground="dark" aria-labelledby="hero-h">
+    <div class="hero__photo">
+      <img src={head.src} srcset={head.srcset} sizes="100vw" width={head.width} height={head.height} alt="" fetchpriority="high" />
+    </div>
+    <h1 id="hero-h" class="hero__name" aria-label="Anthony Wekwert">
+      {[...'WEKWERT'].map((ch) => <span class="hero__ch" aria-hidden="true">{ch}</span>)}
+    </h1>
+    <div class="wrap hero__foot">
+      <p class="hero__tag d">Brand designer<br />and <em>art director</em></p>
+      <p class="t-small">Creative Advertising senior at Michigan State. Silver and Bronze Addy winner, 2026.</p>
+      <p class="t-small">Based in East Lansing, MI. Open to full-time roles from May 2027.</p>
+      <a class="hero__scroll t-small" href="#about">Scroll</a>
+    </div>
+  </section>
+
+  <!-- 01 About -->
+  <section id="about" class="about g-light pad" data-ground="light" aria-labelledby="about-h">
+    <div class="wrap">
+      <p class="label"><i></i><span>01</span> About</p>
+      <h2 id="about-h" class="vh">About</h2>
+      <p class="statement" data-reveal>I design brands you can pick up. Cans, cups, posters, and the system that holds them together. The idea comes first, and the type does most of the talking.</p>
+      <p class="draft">Draft copy</p>
+
+      <div class="about__grid">
+        <div class="about__photo">
+          <img src={me.src} srcset={me.srcset} sizes="(max-width: 767px) 90vw, 30vw" width={me.width} height={me.height} alt="Anthony Wekwert on a city street" loading="lazy" />
+        </div>
+        <p class="t-body">I'm a senior in Creative Advertising at Michigan State, graduating May 2027. I run brand and social for the Alpha Sigma Phi chapter, and I spent last summer at Get Up Creative.</p>
+        <p class="t-body">Most weekends I'm DJing at Harper's in East Lansing. When I'm not, I'm producing minimal deep tech or watching the Pistons.</p>
+        <ul class="pills">
+          {skills.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+
+      <ul class="stats">
+        <li><b class="d" data-count="2">2</b><span>Addy awards, 2026</span></li>
+        <li><b class="d" data-count="3">3</b><span>Dean's List terms</span></li>
+        <li><b class="d" data-count="2" data-suffix="+">2+</b><span>Years DJing at Harper's</span></li>
+        <li><b class="d">00</b><span>Your number here</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 02 Work: the screen holds still while the cards slide left (once there are four or more) -->
+  <section id="work" class={`work g-dark${few ? ' work--few' : ''}`} data-ground="dark" aria-labelledby="work-h">
+    <div class="work__pin">
+      <div class="wrap work__head">
         <div>
-          <p class="t-lead">Hi. I'm a <span class="hero__role" data-rotate="brand designer|art director|DJ">brand designer</span>, finishing Creative Advertising at Michigan State.</p>
-          <p class="t-small hero__fact">Silver and Bronze Addy winner, 2026</p>
-          <div class="btns">
-            <a class="btn" href="#work">See the work</a>
-            <a class="btn btn--ghost" href="/about">About me</a>
-          </div>
+          <p class="label"><i></i><span>02</span> Selected work</p>
+          <h2 id="work-h" class="work__title d">Things I've<br />made lately</h2>
         </div>
+        {!few && <p class="work__count d" aria-hidden="true"><b data-count-now>01</b> / {n}</p>}
       </div>
-      <a class="pic hero__img" href={`/work/${vl.slug}`} aria-label={`${vl.title} project`}>
-        <img src={hero.src} srcset={hero.srcset} sizes="(max-width: 767px) 100vw, 45vw" width={hero.width} height={hero.height} alt={vl.imageAlt} fetchpriority="high" />
-      </a>
-    </div>
-  </section>
-
-  <!-- 02 Vita Lenta -->
-  <section id="work" class="g-light" aria-labelledby="vl-h">
-    <div class="wrap grid full">
-      <a class="pic" style="grid-column: 1 / 9;" href={`/work/${vl.slug}`} tabindex="-1" aria-hidden="true">
-        <img src={vlLead.src} srcset={vlLead.srcset} sizes="(max-width: 767px) 100vw, 66vw" width={vlLead.width} height={vlLead.height} alt="" loading="lazy" />
-      </a>
-      <div class="spec" style="grid-column: 9 / 13;">
-        <h2 id="vl-h" class="t-h2">{vl.title}</h2>
-        <p class="t-body">{vl.kind}. {vl.summary}</p>
-        <ul class="rows">
-          <li><b>Made at</b><span class="when">{vl.context}</span></li>
-          {vl.tools && <li><b>Tools</b><span class="when">{vl.tools}</span></li>}
-          {vl.year && <li><b>Year</b><span class="when">{vl.year}</span></li>}
-        </ul>
-        <a class="link more" href={`/work/${vl.slug}`}>See Vita Lenta</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 03 Twisted Toons -->
-  <section class="g-light" aria-labelledby="tt-h">
-    <div class="wrap tt full">
-      <div class="grid">
-        <div style="grid-column: 1 / 7;">
-          <h2 id="tt-h" class="t-h2">{tt.title}</h2>
-        </div>
-        <div style="grid-column: 7 / 13;" class="tt__side">
-          <p class="t-body">{tt.kind}. {tt.summary}</p>
-          <a class="link more" href={`/work/${tt.slug}`}>See Twisted Toons</a>
-        </div>
-      </div>
-      <div class="grid tt__row">
-        {cans.map((c) => (
-          <a class="pic" style="grid-column: span 4;" href={`/work/${tt.slug}`} tabindex="-1">
-            <img src={c.src} srcset={c.srcset} sizes="(max-width: 767px) 100vw, 33vw" width={c.width} height={c.height} alt={c.alt} loading="lazy" />
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 Studies and photos: giant type with the Jeep passing through the letters as you scroll -->
-  <section class="g-pale" aria-labelledby="st-h" data-moment="giant-type-pass" data-moment-opts={JSON.stringify({ image: jeep.src, travel: 60, focusY: 44 })}>
-    <div class="wrap st full">
-      <h2 id="st-h" class="mo-gt__type">Studies and photos</h2>
-      <div class="mo-gt__row">
-        <p>Logos, posters, flyers and a transit map from the past year, plus shots from my Canon.</p>
-        <a class="link more" href={`/work/${ds.slug}`}>See all studies</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 About teaser -->
-  <section class="g-light" aria-labelledby="ab-h">
-    <div class="wrap grid full">
-      <div class="pic ab__img">
-        <img src={me.src} srcset={me.srcset} sizes="(max-width: 767px) 100vw, 40vw" width={me.width} height={me.height} alt="Anthony Wekwert on a city street" loading="lazy" />
-      </div>
-      <div class="ab">
-        <h2 id="ab-h" class="t-h2">Who am I?</h2>
-        <p class="t-lead">A senior in Creative Advertising at Michigan State. I run brand and social for Alpha Sigma Phi and DJ at Harper's in East Lansing.</p>
-        <ul class="rows">
-          {[ach[0], exp[1], exp[2]].map((i) => (
-            <li><b>{i.name}</b><span class="when">{i.when}</span><span class="detail">{i.detail}</span></li>
+      <div class="work__rail">
+        <ol class="work__track">
+          {cards.map(({ p, img }, i) => (
+            <li class="card">
+              <a class="card__in" href={`/work/${p.id}`} data-cursor="View">
+                <div class="card__top t-small"><span>{p.data.role}</span><span>{String(i + 1).padStart(2, '0')} / {n}</span></div>
+                <div class="card__img">
+                  {img ? <img src={img.src} srcset={img.srcset} sizes={few ? '(max-width: 767px) 90vw, 45vw' : '(max-width: 767px) 80vw, 400px'} width={img.width} height={img.height} alt={p.data.coverAlt} loading="lazy" /> : <span class="t-small">Image to come</span>}
+                </div>
+                <h3 class="card__title d">{p.data.title}</h3>
+                <p class="card__line">{p.data.line}</p>
+                <ul class="pills pills--sm">{p.data.tags.map((t) => <li>{t}</li>)}</ul>
+              </a>
+            </li>
           ))}
-        </ul>
-        <a class="link more" href="/about">More about me</a>
+        </ol>
       </div>
     </div>
   </section>
 
-</Wire>
+  <!-- 03 Studies: the groups as giant names; each opens a page with every piece -->
+  <section id="studies" class="studies g-light pad" data-ground="light" aria-labelledby="studies-h">
+    <div class="wrap">
+      <p class="label"><i></i><span>03</span> Studies and side work</p>
+      <h2 id="studies-h" class="vh">Studies and side work</h2>
+      <ul class="list">
+        {studyRows.map(({ g, peek }) => (
+          <li>
+            <a href={`/studies/${g.id}`} data-peek={peek}>
+              <span class="list__name d">{g.data.title}</span>
+              <span class="list__note t-small">{pieces(g.data.items.length)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
-<style>
-  .hero__text { grid-column: 1 / 8; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
-  .hero__meta { align-self: flex-end; text-align: right; }
-  .hero__role { font-weight: 500; box-shadow: inset 0 -2px 0 var(--blue); }
-  .hero__fact { margin: 12px 0 28px; }
-  .hero__img { grid-column: 8 / 13; margin-right: var(--bleed); }
+  <!-- 04 Process -->
+  <section id="process" class="process g-dark pad" data-ground="dark" aria-labelledby="process-h">
+    <div class="wrap">
+      <p class="label"><i></i><span>04</span> How I work</p>
+      <h2 id="process-h" class="vh">How I work</h2>
+      <ol class="steps">
+        <li class="step">
+          <b class="step__n d">01</b>
+          <h3 class="step__h d">Look</h3>
+          <p class="t-body">I start with the brand's world. Who buys it, where it sits on the shelf, what everyone else is doing. Then I find the one thing it can own.</p>
+          <span class="t-small">Research</span>
+        </li>
+        <li class="step">
+          <b class="step__n d">02</b>
+          <h3 class="step__h d">Make</h3>
+          <p class="t-body">Sketches first, then type and color. I build the mark and the rules around it so it holds up on a can, a poster or a phone.</p>
+          <span class="t-small">Illustrator, Photoshop</span>
+        </li>
+        <li class="step">
+          <b class="step__n d">03</b>
+          <h3 class="step__h d">Finish</h3>
+          <p class="t-body">Mockups, motion and the small fixes. I check it at real size before I call it done.</p>
+          <span class="t-small">After Effects</span>
+        </li>
+      </ol>
+      <p class="draft">Draft copy</p>
+    </div>
+  </section>
 
-  .spec { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 20px; }
-  .spec .rows { align-self: stretch; }
+  <!-- 05 Experience -->
+  <section id="experience" class="xp g-light pad" data-ground="light" aria-labelledby="xp-h">
+    <div class="wrap">
+      <p class="label"><i></i><span>05</span> Experience</p>
+      <h2 id="xp-h" class="vh">Experience</h2>
+      <ul class="xp__grid">
+        {timeline.map((t) => (
+          <li>
+            <b class="xp__when d">{t.when}</b>
+            <span class="xp__role">{t.role}</span>
+            <span class="t-small">{t.org}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
-  .tt { display: flex; flex-direction: column; gap: 40px; }
-  .tt__side { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 16px; }
-  .tt__row { flex: 1; min-height: 0; }
+</Site>
 
-  .st { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
-  .st .mo-gt__row { margin-top: 0; }
+<style is:global>
+  /* Hero. The headshot fills the screen under the nav. Its left side is plain backdrop,
+     so the name and the small text sit on it and stay readable. */
+  .hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; }
+  /* The black-and-white photo takes the navy as its color: same light and shadow, tinted blue, flat */
+  .hero__photo { position: absolute; inset: 64px 0 0 0; background: var(--navy); }
+  .hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 80% 25%; mix-blend-mode: luminosity; }
+  .hero__name { position: absolute; z-index: 1; left: calc(var(--gutter) - 0.03em); bottom: 150px; font-size: min(calc(68.8vw / var(--hero-r)), 20vw); margin: 0; white-space: nowrap; font-family: var(--disp); font-stretch: var(--disp-stretch); font-weight: var(--disp-weight); line-height: .8; letter-spacing: -0.02em; color: var(--white); }
+  .hero__ch { display: inline-block; font-variation-settings: var(--axis) calc(var(--rest) + var(--k, 0) * var(--delta)); transition: font-variation-settings .25s var(--ease); }
 
-  .ab__img { grid-column: 1 / 6; }
-  .ab__img img { object-position: 62% 72%; }
-  .ab { grid-column: 7 / 13; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 24px; }
-  .ab .rows { align-self: stretch; }
+  .hero__foot { position: absolute; z-index: 1; left: 0; right: 0; bottom: 36px; display: grid; grid-template-columns: 4fr 3fr 3fr 1fr; gap: 32px; align-items: end; }
+  .hero__tag { font-size: clamp(28px, 2.6vw, 40px); }
+  /* The one blue moment in the hero: a flat marker behind the second role */
+  .hero__tag em { font-style: normal; background: var(--blue); color: var(--white); padding: .06em .14em 0; margin-left: -.04em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .hero__foot .t-small { color: #C9D3E2; max-width: 30ch; }
+  .hero__scroll { justify-self: end; text-decoration: none; border-left: 1px solid var(--soft); padding-left: 12px; }
+
+  /* About */
+  .statement { font-size: clamp(32px, 3.6vw, 56px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 400; max-width: 22ch; }
+  .statement .w { color: #BCC6D6; transition: color .35s var(--ease); }
+  .statement .w.on { color: var(--navy); }
+  .about__grid { margin-top: 96px; display: grid; grid-template-columns: 4fr 4fr 4fr; grid-template-rows: auto 1fr; gap: 32px; }
+  .about__photo { grid-row: 1 / 3; aspect-ratio: 4 / 5; overflow: hidden; background: var(--block); }
+  .about__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 70%; }
+  .about__grid .pills { grid-column: 2 / 4; align-self: end; }
+  .stats { margin-top: 96px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; border-top: 1px solid var(--rule); padding-top: 32px; }
+  .stats b { display: block; font-size: clamp(72px, 8vw, 120px); font-variant-numeric: tabular-nums; }
+  .stats span { display: block; margin-top: 12px; font-size: 14px; color: var(--soft); }
+
+  /* Work: pinned sideways scroll */
+  .work { position: relative; }
+  .work__pin { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 48px; padding-top: 64px; overflow: hidden; }
+  .work__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
+  .work__head .label { margin-bottom: 24px; }
+  .work__title { font-size: clamp(64px, 8vw, 128px); }
+  .work__count { font-size: clamp(32px, 3vw, 48px); color: var(--soft); }
+  .work__count b { color: var(--acc); font-weight: inherit; }
+  .work__rail { padding-left: var(--gutter); }
+  .work__track { display: flex; gap: 24px; width: max-content; padding-right: var(--gutter); will-change: transform; }
+  .card { width: clamp(300px, 28vw, 420px); }
+  .card__in { display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 20px; background: var(--panel); text-decoration: none; transition: background-color .35s var(--ease), color .35s var(--ease); }
+  /* Hovered card floods blue. Everything on it goes white (4.6:1); pills go a shade darker than the card. */
+  .card__in:hover { background: var(--blue); color: var(--white); --soft: var(--white); --pill: #2D5A92; }
+  .card__top { display: flex; justify-content: space-between; }
+  .card__img { aspect-ratio: 4 / 3; background: var(--block-dark); display: grid; place-items: center; overflow: hidden; }
+  .card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+  .card__in:hover .card__img img { transform: scale(1.03); }
+  .card__title { font-size: clamp(40px, 3.6vw, 56px); margin-top: 8px; }
+  .card__line { font-size: 15px; line-height: 1.5; color: var(--soft); min-height: 4.5em; }
+  /* Few projects: no pin, no slide; the cards split the width */
+  .work--few .work__pin { position: static; height: auto; padding: 140px 0 120px; justify-content: flex-start; }
+  .work--few .work__rail { padding: 0 var(--gutter); }
+  .work--few .work__track { width: auto; padding: 0; }
+  .work--few .card { flex: 1 1 0; width: auto; }
+
+  /* Experience */
+  .xp__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px 32px; }
+  .xp__grid li { display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 1px solid var(--rule); }
+  .xp__when { font-size: clamp(28px, 2.4vw, 36px); color: var(--acc); }
+  .xp__role { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
 
   @media (max-width: 767px) {
-    .hero__img { margin-right: 0; aspect-ratio: 4 / 3; }
-    .pic { aspect-ratio: 4 / 3; }
-    .tt__row { flex: none; }
-    .ab__img { aspect-ratio: 4 / 5; }
+    .hero__photo img { object-position: 90% 25%; }
+    .hero__name { font-size: min(calc(86.9vw / var(--hero-r)), 26vw); left: calc(20px - 0.03em); bottom: 236px; }
+    .hero__foot { grid-template-columns: 1fr; gap: 12px; bottom: 28px; }
+    .hero__scroll { display: none; }
+    .about__grid, .xp__grid { grid-template-columns: 1fr; }
+    .about__grid { margin-top: 56px; }
+    .about__photo { grid-row: auto; }
+    .about__grid .pills { grid-column: auto; }
+    .stats { grid-template-columns: 1fr 1fr; margin-top: 56px; }
+    .work__pin { position: static; height: auto; padding: 104px 0 80px; }
+    .work__head { align-items: flex-start; flex-direction: column; }
+    .work__rail { padding: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .work__track { padding: 0 20px; gap: 16px; }
+    .card { width: 80vw; scroll-snap-align: center; }
+    .work--few .work__pin { padding: 104px 0 80px; }
+    .work--few .work__rail { padding: 0 20px; overflow: visible; }
+    .work--few .work__track { flex-direction: column; }
+    .work--few .card { width: auto; }
   }
 </style>

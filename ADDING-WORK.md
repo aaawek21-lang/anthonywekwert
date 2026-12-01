@@ -9,7 +9,7 @@ Each folder holds an `index.md` (the text) and the images and videos. The site r
 
 Keep full-size exports in `originals/` (same folder names inside). Git ignores that folder, so it stays on your Mac and never bloats the site.
 
-Right now the new design lives at `/wireframe`. Once it's done it moves to the real home page, and these folders stay the same.
+A project's page is at `/work/<folder name>` (`/work/vita-lenta`), and a group's page at `/studies/<folder name>` (`/studies/photography`).
 
 ---
 

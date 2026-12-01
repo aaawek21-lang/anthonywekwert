@@ -1,212 +1,245 @@
 ---
-// A project page in the new look (Wire layout, palette from the brand guidelines PDF).
-// Screens: the hero (name big, the line, spec rows, cover bleeding off the right edge),
-// the images in groups of four (two screens each, every image whole on a pale panel so
-// posters and logos are never cropped), the next project, then the shared close.
-import Wire from '../../layouts/Wire.astro';
-import { projects, type Project, type Shot } from '../../data/projects';
-import { workImage } from '../../lib/images';
+// A project page, one per folder in src/content/projects.
+// Order: hero (title, facts, cover), then whichever of these the project's index.md fills in,
+// numbered as they appear: Overview, The brief, Approach, The work (images and videos in a grid
+// that keeps every piece at its own shape: each row shares one height, so nothing is cropped).
+// Then the next project and the shared contact close. Grounds alternate dark and light.
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Site from '../../layouts/Site.astro';
 import { pic } from '../../lib/pic';
 
-export function getStaticPaths() {
-  return projects.map((project, i) => ({ params: { slug: project.slug }, props: { project, index: i } }));
+export async function getStaticPaths() {
+  const all = (await getCollection('projects', ({ data }) => !data.hide)).sort((a, b) => a.data.order - b.data.order);
+  return all.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: all[(i + 1) % all.length], prev: all[(i - 1 + all.length) % all.length] },
+  }));
 }
 
 interface Props {
-  project: Project;
-  index: number;
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+  prev: CollectionEntry<'projects'>;
 }
-const { project, index } = Astro.props;
-const next = projects[(index + 1) % projects.length]!;
+const { project, next, prev } = Astro.props;
+const d = project.data;
 
-// Image groups: a heading and how many gallery images it takes, in order.
-// A project not listed here gets groups of four headed "More images".
-// A group of one (the Lumina map) gets the full width of its screen.
-const GROUPS: Record<string, { title: string; count: number }[]> = {
-  'vita-lenta': [{ title: 'Brand slides', count: 4 }],
-  'twisted-toons': [{ title: 'Cans and labels', count: 4 }],
-  'design-studies': [
-    { title: 'Logos, posters and flyers', count: 4 },
-    { title: 'Lumina transit map', count: 1 },
-    { title: 'Photographs', count: 4 },
-    { title: 'A study and more photographs', count: 4 },
-  ],
+const cover = d.cover ? await pic(d.cover, [800, 1200, 1600, 2000]) : null;
+
+// Videos sit in the project folder like images; Vite copies each one into the build and gives its URL.
+const videoFiles = import.meta.glob<string>('/src/content/projects/**/*.{mp4,webm,mov}', { eager: true, query: '?url', import: 'default' });
+const videoUrl = (rel: string) => {
+  const url = videoFiles[`/src/content/projects/${project.id}/${rel.replace(/^\.\//, '')}`];
+  if (!url) throw new Error(`Video not found: ${rel} in src/content/projects/${project.id}/`);
+  return url;
 };
-type Pic = Awaited<ReturnType<typeof pic>>;
-// Wide groups (slides, cans) show at their own shape with no panel; tall ones (posters, photos)
-// sit whole on pale panels. A wide group takes one screen if it fits at 85% size or more, else two.
-// Numbers are for 1440x900: a 588px column, 708px of content, about 90px for the heading.
-const plan = [...(GROUPS[project.slug] || [])];
-let planned = plan.reduce((a, b) => a + b.count, 0);
-while (planned < project.gallery.length) {
-  plan.push({ title: 'More images', count: 4 });
-  planned += 4;
-}
-const groups: { title: string; shots: (Shot & { img: Pic })[]; wide: boolean; solo: boolean; h: 1 | 2 }[] = [];
-let at = 0;
-for (const { title, count } of plan) {
-  const slice = project.gallery.slice(at, at + count);
-  at += count;
-  if (!slice.length) continue;
-  const solo = slice.length === 1;
-  const shots = await Promise.all(
-    slice.map(async (s) => ({ ...s, img: await pic(workImage(s.src), solo ? [800, 1200, 1800] : [480, 800, 1200]) })),
-  );
-  const ratios = shots.map((s) => s.img.width / s.img.height);
-  const wide = ratios.reduce((a, b) => a + b, 0) / ratios.length > 1.2;
-  let h: 1 | 2 = 2;
-  if (solo) h = 1;
-  else if (wide) {
-    const rows: number[] = [];
-    for (let i = 0; i < ratios.length; i += 2) rows.push(588 / Math.min(...ratios.slice(i, i + 2)));
-    const room = 708 - 90 - 24 * (rows.length - 1);
-    h = room / rows.reduce((a, b) => a + b, 0) >= 0.85 ? 1 : 2;
+
+const shots = await Promise.all(
+  d.images.map(async (s) => {
+    if (s.image) {
+      const img = await pic(s.image, [800, 1200, 1600, 2000]);
+      return { ...s, img, src: '', posterSrc: '', ar: img.width / img.height };
+    }
+    const posterSrc = s.poster ? (await pic(s.poster, [1600])).src : '';
+    return { ...s, img: null, src: videoUrl(s.video!), posterSrc, ar: s.ratio };
+  }),
+);
+
+// Pack the pieces into rows. A row closes once its shapes add up to about a 2.6:1 strip
+// (roughly 500px tall across the page); a wide piece gets a row to itself. A last row that
+// can't fill the strip keeps that height instead of stretching, so a lone piece never blows up.
+type Shot = (typeof shots)[number];
+const STRIP = 2.6;
+const rows: { items: Shot[]; fill: number }[] = [];
+let row: Shot[] = [];
+const sum = (r: Shot[]) => r.reduce((a, b) => a + b.ar, 0);
+for (const sh of shots) {
+  if (sh.wide) {
+    if (row.length) { rows.push({ items: row, fill: Math.min(1, sum(row) / STRIP) }); row = []; }
+    rows.push({ items: [sh], fill: 1 });
+    continue;
   }
-  groups.push({ title, shots, wide, solo, h });
+  row.push(sh);
+  if (sum(row) >= STRIP * 0.9) { rows.push({ items: row, fill: 1 }); row = []; }
 }
-
-// No cover yet (Design Studies): the hero shows the first four images as a small grid instead of an empty block.
-const cover = project.image ? await pic(workImage(project.image), [640, 960, 1280, 1600, 1800]) : null;
-// Picks by gallery position; Design Studies leads with the Jeep (img-2661, position 5).
-const MOSAIC: Record<string, number[]> = { 'design-studies': [5, 0, 2, 11] };
-const mosaic = cover
-  ? []
-  : await Promise.all(
-      (MOSAIC[project.slug] || [0, 1, 2, 3])
-        .map((i) => project.gallery[i])
-        .filter(Boolean)
-        .map(async (s) => ({ ...s, img: await pic(workImage(s.src), [400, 800]) })),
-    );
-
-const nextSrc = next.image || next.gallery[0]?.src;
-const nextImg = nextSrc ? await pic(workImage(nextSrc), [640, 960, 1280]) : null;
-const nextAlt = next.image ? next.imageAlt : next.gallery[0]?.alt ?? '';
+if (row.length) rows.push({ items: row, fill: Math.min(1, sum(row) / STRIP) });
 
 const facts = [
-  ['Discipline', project.discipline],
-  ['Made at', project.context],
-  ['Tools', project.tools],
-  ['Year', project.year],
+  ['Role', d.role],
+  ['Made at', d.madeAt],
+  ['Tools', d.tools],
+  ['Year', d.year],
 ].filter(([, v]) => v);
----
 
-<Wire title={`${project.title}: ${project.kind.toLowerCase()} by Anthony Wekwert`} page="work" ground="light" moments={['iris-opens']}
-  description={`${project.title}, ${project.kind.toLowerCase()}. ${project.summary}`}>
+// The sections this project has, in order, each with its number and ground.
+type Kind = 'overview' | 'brief' | 'approach' | 'work';
+const kinds: Kind[] = [];
+if (d.overview) kinds.push('overview');
+if (d.brief) kinds.push('brief');
+if (d.approach) kinds.push('approach');
+if (shots.length) kinds.push('work');
+const no = (k: Kind) => String(kinds.indexOf(k) + 1).padStart(2, '0');
+const ground = (k: Kind): 'light' | 'dark' => (kinds.indexOf(k) % 2 === 0 ? 'light' : 'dark');
+const nextGround: 'light' | 'dark' = kinds.length % 2 === 0 ? 'light' : 'dark';
+---
+<Site title={`${d.title} by Anthony Wekwert`} description={d.summary} ground="dark">
 
   <!-- Hero -->
-  <section class="g-light" aria-labelledby="hero-h">
-    <div class="wrap grid full">
-      <div class="pj__text" data-enter>
-        <h1 id="hero-h" class="pj__title">{project.title}</h1>
-        <div class="pj__foot">
-          <p class="t-lead">{project.kind}. {project.summary}</p>
-          <ul class="rows">
-            {facts.map(([k, v]) => <li><b>{k}</b><span class="when">{v}</span></li>)}
-          </ul>
-          <div class="pj__actions">
-            {groups.length > 0 && <a class="btn" href="#images">See the images</a>}
-            <a class="link more" href={`/work/${next.slug}`}>Next: {next.title}</a>
-          </div>
-        </div>
+  <section class="ph g-dark" data-ground="dark" aria-labelledby="ph-h">
+    <div class="wrap">
+      <div class="ph__top">
+        <a class="back" href="/#work">← All work</a>
+        <ul class="pills pills--sm">{d.tags.map((t) => <li>{t}</li>)}</ul>
       </div>
+      <h1 id="ph-h" class="ph__title d">{d.title}</h1>
+      <p class="t-lead ph__line">{d.line}. {d.summary}</p>
+      {facts.length > 0 && (
+        <dl class="ph__facts">
+          {facts.map(([k, v]) => <div><dt class="t-small">{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      )}
+    </div>
+    <div class="wrap ph__cover" style={cover ? `--ar: ${cover.width / cover.height}` : undefined}>
       {cover ? (
-        <div class="pic pj__img">
-          <img src={cover.src} srcset={cover.srcset} sizes="(max-width: 767px) 100vw, 55vw" width={cover.width} height={cover.height} alt={project.imageAlt} fetchpriority="high" />
-        </div>
+        <img src={cover.src} srcset={cover.srcset} sizes="(max-width: 767px) 90vw, 1320px" width={cover.width} height={cover.height} alt={d.coverAlt} fetchpriority="high" />
       ) : (
-        <div class="pj__img pj__mosaic">
-          {mosaic.map((s) => (
-            <div class="pic"><img src={s.img.src} srcset={s.img.srcset} sizes="(max-width: 767px) 50vw, 27vw" width={s.img.width} height={s.img.height} alt={s.alt} /></div>
-          ))}
-        </div>
+        <span class="t-small">Cover to come</span>
       )}
     </div>
   </section>
 
-  <!-- Images, four to a group -->
-  {groups.map((g, gi) => (
-    <section class={`g-light gal${g.wide ? ' gal--wide' : ''}${g.solo ? ' gal--solo' : ''}${g.wide && g.h === 2 ? ' gal--split' : ''}`} id={gi === 0 ? 'images' : `images-${gi + 1}`} style={`--h: ${g.h}`} aria-labelledby={`images-h-${gi}`}>
-      <div class="wrap gal__in full">
-        {/* A wide group on two screens shows one pair per screen, so no row is cut by the screen edge. */}
-        {(g.wide && g.h === 2 ? [g.shots.slice(0, 2), g.shots.slice(2)] : [g.shots]).filter((x) => x.length).map((shots, si) => (
-          <div class="gal__screen">
-            {si === 0 && <h2 id={`images-h-${gi}`} class="t-h2">{g.title}</h2>}
-            <div class="gal__grid" style={`--rows: ${Math.ceil(shots.length / 2)}`}>
-              {shots.map((s) => (
-                <figure class="gal__shot" style={`--ar: ${s.img.width} / ${s.img.height}`}>
-                  <img src={s.img.src} srcset={s.img.srcset} sizes={g.solo ? '(max-width: 767px) 90vw, 85vw' : '(max-width: 767px) 90vw, 45vw'} width={s.img.width} height={s.img.height} alt={s.alt} loading="lazy" decoding="async" />
+  {d.overview && (
+    <section class={`cs pad g-${ground('overview')}`} data-ground={ground('overview')} aria-labelledby="ov-h">
+      <div class="wrap cs__split">
+        <div>
+          <p class="label"><i></i><span>{no('overview')}</span> Overview</p>
+          <h2 id="ov-h" class="cs__h d">{d.overview.headline}</h2>
+        </div>
+        <p class="cs__body">{d.overview.body}</p>
+      </div>
+    </section>
+  )}
+
+  {d.brief && (
+    <section class={`cs pad g-${ground('brief')}`} data-ground={ground('brief')} aria-labelledby="br-h">
+      <div class="wrap cs__split">
+        <div>
+          <p class="label"><i></i><span>{no('brief')}</span> The brief</p>
+          <h2 id="br-h" class="cs__h d">{d.brief.headline}</h2>
+        </div>
+        <p class="cs__body">{d.brief.body}</p>
+      </div>
+    </section>
+  )}
+
+  {d.approach && (
+    <section class={`cs pad g-${ground('approach')}`} data-ground={ground('approach')} aria-labelledby="ap-h">
+      <div class="wrap">
+        <p class="label"><i></i><span>{no('approach')}</span> Approach</p>
+        <h2 id="ap-h" class="cs__h d cs__h--wide">{d.approach.headline}</h2>
+        <ol class="steps">
+          {d.approach.steps.map((s, i) => (
+            <li class="step">
+              <b class="step__n d">{String(i + 1).padStart(2, '0')}</b>
+              <h3 class="step__h d">{s.title}</h3>
+              <p class="t-body">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {shots.length > 0 && (
+    <section class={`cs pad g-${ground('work')}`} data-ground={ground('work')} aria-labelledby="wk-h">
+      <div class="wrap">
+        <p class="label"><i></i><span>{no('work')}</span> The work</p>
+        <h2 id="wk-h" class="vh">The work</h2>
+        <div class="jgrid">
+          {rows.map((r) => (
+            <div class="jrow" style={`--fill: ${r.fill}`}>
+              {r.items.map((s) => (
+                <figure class="jit" style={`--ar: ${s.ar}`}>
+                  <div class="jit__media">
+                    {s.img ? (
+                      <img src={s.img.src} srcset={s.img.srcset} sizes={`(max-width: 767px) 90vw, ${Math.round((s.ar / sum(r.items)) * 100 * r.fill)}vw`} width={s.img.width} height={s.img.height} alt={s.alt} loading="lazy" decoding="async" />
+                    ) : s.loop ? (
+                      <video src={s.src} poster={s.posterSrc || undefined} muted loop playsinline preload="metadata" data-loop aria-label={s.alt || undefined}></video>
+                    ) : (
+                      <video src={s.src} poster={s.posterSrc || undefined} controls playsinline preload="none" aria-label={s.alt || undefined}></video>
+                    )}
+                  </div>
+                  {(s.title || s.caption) && (
+                    <figcaption>
+                      {s.title && <b>{s.title}</b>}
+                      {s.caption && <span class="t-small">{s.caption}</span>}
+                    </figcaption>
+                  )}
                 </figure>
               ))}
             </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  ))}
-
-  <!-- Next project: opens through a circle in a white panel, out of the white screen above -->
-  <section class="g-pale" aria-labelledby="next-h" data-moment="iris-opens" style="--mo-from: var(--white)">
-    <div class="wrap grid full">
-      <div class="nx__text">
-        <h2 id="next-h" class="t-h2">Next project</h2>
-        <div class="nx__body">
-          <a class="nx__title" href={`/work/${next.slug}`}>{next.title}</a>
-          <p class="t-body">{next.kind}. {next.summary}</p>
-          <a class="link more" href={`/work/${next.slug}`}>See {next.title}</a>
+          ))}
         </div>
       </div>
-      {nextImg && (
-        <a class="pic nx__img" href={`/work/${next.slug}`} tabindex="-1" aria-hidden="true">
-          <img src={nextImg.src} srcset={nextImg.srcset} sizes="(max-width: 767px) 100vw, 50vw" width={nextImg.width} height={nextImg.height} alt={nextAlt} loading="lazy" />
-        </a>
-      )}
+    </section>
+  )}
+
+  <!-- Next project -->
+  <section class={`nx pad g-${nextGround}`} data-ground={nextGround} aria-labelledby="nx-h">
+    <div class="wrap">
+      <p class="label"><i></i>Next project</p>
+      <h2 id="nx-h" class="vh">Next project</h2>
+      <a class="nx__title d" href={`/work/${next.id}`} data-cursor="View">{next.data.title}</a>
+      <p class="t-body nx__line">{next.data.line}</p>
+      <div class="nx__foot t-small">
+        <a class="back" href={`/work/${prev.id}`}>← Previous: {prev.data.title}</a>
+        <a class="back" href="/#work">All work</a>
+      </div>
     </div>
   </section>
 
-</Wire>
+</Site>
 
-<style>
-  .pj__text { grid-column: 1 / 6; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
-  .pj__title { font-size: clamp(56px, 7.5vw, 112px); line-height: .9; font-weight: 700; letter-spacing: -0.04em; }
-  .pj__foot { display: flex; flex-direction: column; gap: 24px; }
-  .pj__actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 8px; }
-  .pj__img { grid-column: 7 / 13; margin-right: var(--bleed); }
-  .pj__mosaic { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; min-height: 0; }
+<style is:global>
+  .ph { padding: 120px 0; }
+  .ph__top { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .ph__title { font-size: clamp(88px, 14vw, 240px); margin-top: 32px; line-height: .82; }
+  .ph__line { margin-top: 24px; }
+  .ph__facts { margin: 48px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; border-top: 1px solid var(--rule); padding-top: 20px; }
+  .ph__facts dt { margin-bottom: 6px; }
+  .ph__facts dd { margin: 0; font-size: 15px; }
+  /* The cover at its own shape, as wide as the page allows without running past about one screen tall */
+  .ph__cover { margin-top: 56px; aspect-ratio: var(--ar, 16 / 9); width: min(var(--edge), calc(82svh * var(--ar, 1.78))); margin-left: var(--gutter); background: var(--block-dark); display: grid; place-items: center; overflow: hidden; }
+  .ph__cover img { width: 100%; height: 100%; object-fit: cover; }
 
-  .gal__in { display: flex; flex-direction: column; gap: 192px; }
-  .gal__screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 40px; }
-  /* split: each pair holds one screen's content box (900 - 120 top - 72 bottom); 192px is the air between screens */
-  .gal--split .gal__screen { flex: none; height: calc(100svh - 192px); }
-  .gal--split .gal__grid { flex: none; grid-template-rows: auto; }
-  .gal--split .gal__shot { aspect-ratio: var(--ar); }
-  .gal__grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 24px; }
-  .gal__shot { position: relative; margin: 0; background: var(--pale); min-height: 0; }
-  .gal__shot img { position: absolute; inset: 40px; width: calc(100% - 80px); height: calc(100% - 80px); object-fit: contain; }
-  .gal--wide .gal__shot { background: none; }
-  .gal--wide .gal__shot img { inset: 0; width: 100%; height: 100%; }
-  /* outer edges sit on the page edges; spare width goes to the middle gap */
-  .gal--wide .gal__shot:nth-child(odd) img { object-position: left center; }
-  .gal--wide .gal__shot:nth-child(even) img { object-position: right center; }
-  /* one image (the Lumina map): the full width, as big as the screen allows */
-  .gal--solo .gal__grid { grid-template-columns: 1fr; }
+  .cs__split { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: start; }
+  .cs__h { font-size: clamp(44px, 5vw, 80px); max-width: 14ch; }
+  .cs__h--wide { max-width: 20ch; margin-bottom: 56px; }
+  .cs__body { font-size: 18px; line-height: 1.6; color: var(--soft); padding-top: 60px; max-width: 40ch; }
 
-  .nx__text { grid-column: 1 / 6; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
-  .nx__body { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-  .nx__title { font-size: clamp(56px, 7vw, 104px); line-height: .9; font-weight: 700; letter-spacing: -0.04em; text-decoration: none; }
-  .nx__img { grid-column: 7 / 13; }
+  /* The work: rows share one height; each piece's width follows its own shape, so nothing is cropped */
+  .jgrid { display: flex; flex-direction: column; gap: 24px; }
+  .jrow { display: flex; gap: 24px; width: calc(var(--fill) * 100%); }
+  .jit { flex: var(--ar) 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .jit__media { aspect-ratio: var(--ar); background: var(--panel); overflow: hidden; }
+  .jit__media img, .jit__media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .jit figcaption { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; }
+  .jit figcaption b { font-weight: 500; }
+
+  .nx__title { display: inline-block; font-size: clamp(96px, 16vw, 260px); line-height: .82; text-decoration: none; }
+  .nx__line { margin-top: 20px; }
+  .nx__foot { margin-top: 96px; padding-top: 20px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 24px; }
 
   @media (max-width: 767px) {
-    .pj__img { margin-right: 0; aspect-ratio: 4 / 3; }
-    .pj__mosaic { aspect-ratio: 1; }
-    .pj__actions .btn { width: 100%; }
-    .gal { --h: 1; }
-    .gal__in { gap: 16px; }
-    .gal--split .gal__screen { height: auto; }
-    .gal__grid { grid-template-columns: 1fr; grid-template-rows: none; gap: 16px; }
-    .gal__shot { aspect-ratio: 4 / 3; }
-    .gal__shot img { inset: 20px; width: calc(100% - 40px); height: calc(100% - 40px); }
-    .gal--wide .gal__shot { aspect-ratio: var(--ar); }
-    .gal--wide .gal__shot img { inset: 0; width: 100%; height: 100%; }
-    .nx__img { aspect-ratio: 4 / 3; }
+    .ph { padding: 96px 0 80px; }
+    .ph__facts { grid-template-columns: 1fr 1fr; }
+    .ph__cover { margin-top: 40px; width: var(--edge); }
+    .cs__split { grid-template-columns: 1fr; gap: 24px; }
+    .cs__body { padding-top: 0; }
+    .jgrid { gap: 32px; }
+    .jrow { flex-direction: column; width: 100%; gap: 32px; }
+    .jit { flex: none; }
+    .jit figcaption { flex-direction: column; gap: 4px; }
+    .nx__foot { flex-direction: column; gap: 0; }
   }
 </style>

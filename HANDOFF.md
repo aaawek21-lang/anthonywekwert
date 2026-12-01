@@ -4,19 +4,22 @@ Written Nov 30, 2026. Covers the Nov 28–30 session and replaces the Nov 28 han
 
 ---
 
-## 0. New direction in progress (Nov 30, later)
+## 0. The current site (Nov 30, later)
 
-Anthony asked to rebuild the site on the layout and interactions of leandropuca.it, in his own colors. It's being built as a gray wireframe next to the live pages:
+Anthony asked to rebuild the site on the layout and interactions of leandropuca.it, in his own colors. It was built as a gray wireframe at `/wireframe`, styled, then moved to the real addresses on Nov 30:
 
-- `/wireframe` is the home page, `/wireframe/work/<folder>` the project pages and `/wireframe/studies/<folder>` the group pages. The shared shell is `src/layouts/Site.astro`.
-- Work now lives in `src/content/projects/` and `src/content/studies/` (Astro content collections, schema in `src/content.config.ts`). `ADDING-WORK.md` explains it in plain words. The old pages still read `src/data/projects.ts` and `src/assets/work/`, so the images exist in both places until the switch.
+- `/` is the home page, `/work/<folder>` the project pages, `/studies/<folder>` the group pages, plus a 404. The shared shell is `src/layouts/Site.astro`.
+- `/about`, `/work` and `/wireframe` redirect to `/#about`, `/#work` and `/` (`redirects` in `astro.config.mjs`). There's no separate about page yet; the home page's About section covers it.
+- The old design (Wire and Kit layouts, `src/data/projects.ts`, `src/assets/work/`, `public/assets/` moments, the old about and credits pages) was removed in the same commit. It's all in git history before that commit if anything needs to come back. **Sections 1 onward below describe that old design.** Read them for history and the reasons behind choices, not for how the code works now.
+- `public/share.jpg` is a 1200×628 shot of the new hero.
+- Work lives in `src/content/projects/` and `src/content/studies/` (Astro content collections, schema in `src/content.config.ts`). `ADDING-WORK.md` explains it in plain words.
 - His answers so far: mixed navy and white screens; a condensed display face for big headings: **Anybody** at 60% width, weight 800 (picked Nov 30 over Sofia Sans Extra Condensed and League Gothic); hero is his surname, smaller, sitting low on the bottom strip (he picked version B of three); Studies groups are Posters, Graphics, Photography; extra sections are the giant list and process cards.
 - Colored Nov 30 in the PDF blues: navy and white screens; blue is text only on white, pale is the accent on navy, blue is a fill (hovered card, cursor, resume button, the marker behind "art director"). Work photos are in full color. The hero headshot is tinted navy with `mix-blend-mode: luminosity` over a navy box.
 - Work section shows only Vita Lenta and Twisted Toons (Crunchy's, Spotify, ASP have `hide: true`). Three or fewer cards sit side by side; four or more turn the sideways scroll back on.
 - Project pages show the work in a justified grid (rows share a height, every piece at its own shape) and support video (`video:` entries, compressed with ffmpeg, which is now installed via Homebrew).
 - Full-size exports live in `originals/` (gitignored, ~127 MB). Web copies in `src/content` are 2400px JPGs.
 - Studies groups: Design Studies (Sanuk, Midnight Manor for now) and Photography. Anthony is still adding to Design Studies: his `Artboard 1.png` (NBA infographic, low-res; a sharper copy is in git history as `graphics/artboard.jpg`) and `Project 3.pdf` (vector Lumina map) sit in `src/content/studies/graphics/`, not wired in yet.
-- Preview server: `wireframe` in `.claude/launch.json`, port 4322, run with `--ignore-lock` so it can sit next to another session's server.
+- Preview servers in `.claude/launch.json`: `wireframe` is the dev server (port 4322, `--ignore-lock` so it can sit next to another session's server on 4321; the name is left over from the wireframe stage). `built` serves the production build on 4323 after `npx astro build`.
 - Hero photo: `src/assets/about/hero.jpg`, an AI headshot he made with Higgsfield after several rounds (earlier ones looked older and too polished). It fills the hero; the About section still uses the real street photo.
 
 ## 1. Where things stand

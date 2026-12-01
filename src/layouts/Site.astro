@@ -16,16 +16,21 @@ interface Props {
   contactNo?: string;
 }
 const { title, description = '', ground = 'dark', contactNo = '' } = Astro.props;
-const home = '/wireframe';
+const home = '/';
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#112D4E" />
   {description && <meta name="description" content={description} />}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  {description && <meta property="og:description" content={description} />}
+  <meta property="og:image" content="/share.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- <link rel="canonical" href="https://anthonywekwert.com/"> once the domain points here -->
   <title>{title}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,7 +48,7 @@ const home = '/wireframe';
       <nav class="nav__links" aria-label="Main">
         <a href={`${home}#work`}>Work</a>
         <a href={`${home}#studies`}>Studies</a>
-        <a href="/about">About</a>
+        <a href={`${home}#about`}>About</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>

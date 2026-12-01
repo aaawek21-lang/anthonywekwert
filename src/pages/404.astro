@@ -1,25 +1,32 @@
 ---
-// Not found, in the tasteskill system (Kit layout).
-import Kit from '../layouts/Kit.astro';
+// Not found. Same shell as every other page; the big word is cropped by the right edge like the hero name.
+import Site from '../layouts/Site.astro';
 ---
+<Site title="Page not found: Anthony Wekwert" description="This page doesn't exist. The work is one click away." ground="light">
 
-<Kit title="Page not found: Anthony Wekwert" description="This page doesn't exist. The work and the about page are one click away.">
-  <section class="section" data-enter aria-labelledby="lost-h">
+  <section class="lost g-light" data-ground="light" aria-labelledby="lost-h">
     <div class="wrap">
-      <div class="section-head">
-        <h1 id="lost-h">This page doesn't exist</h1>
-        <p>The link might be old, or the address has a typo.</p>
-      </div>
-      <div class="btn-row">
-        <a class="btn btn--secondary" href="/work">See the work list</a>
-        <a class="link" href="/about">Read about me</a>
-      </div>
+      <p class="label"><i></i><span>404</span> Not found</p>
+      <h1 id="lost-h" class="lost__big d">Not here</h1>
+      <p class="t-lead lost__line">The link might be old, or the address has a typo.</p>
+      <p class="lost__links">
+        <a class="link" href="/#work">See the work</a>
+        <a class="link" href="/#studies">See the studies</a>
+        <a class="link" href="/">Home</a>
+      </p>
     </div>
   </section>
-  <Fragment slot="close">
-    <div class="closing__cta close--type">
-      <div class="section-head"><h2 id="close-h">Back to the home page</h2></div>
-      <a class="btn btn--primary btn--xl" href="/">Go to the home page</a>
-    </div>
-  </Fragment>
-</Kit>
+
+</Site>
+
+<style>
+  .lost { padding: 160px 0 120px; overflow: hidden; }
+  /* Too big for the frame on purpose: the right edge cuts into the last letters */
+  .lost__big { font-size: 31vw; line-height: .8; white-space: nowrap; }
+  .lost__line { margin-top: 40px; max-width: 32ch; }
+  .lost__links { margin-top: 32px; display: flex; gap: 28px; flex-wrap: wrap; font-size: 15px; }
+  @media (max-width: 767px) {
+    .lost { padding: 120px 0 80px; }
+    .lost__big { font-size: 36vw; }
+  }
+</style>

@@ -3,8 +3,8 @@
 // in src/content/studies. Every piece shows whole, never cropped, with its name and note.
 // The other groups follow as giant names, then the shared contact close.
 import { getCollection, type CollectionEntry } from 'astro:content';
-import Site from '../../../layouts/Site.astro';
-import { pic } from '../../../lib/pic';
+import Site from '../../layouts/Site.astro';
+import { pic } from '../../lib/pic';
 
 export async function getStaticPaths() {
   const all = (await getCollection('studies', ({ data }) => !data.hide)).sort((a, b) => a.data.order - b.data.order);
@@ -23,12 +23,12 @@ const otherRows = await Promise.all(
 );
 const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
 ---
-<Site title={`Wireframe: ${d.title}`} ground="light">
+<Site title={`${d.title} by Anthony Wekwert`} description={d.blurb || `${d.title} by Anthony Wekwert.`} ground="light">
 
   <section class="gh g-light" data-ground="light" aria-labelledby="gh-h">
     <div class="wrap">
       <div class="gh__top">
-        <a class="back" href="/wireframe#studies">← All studies</a>
+        <a class="back" href="/#studies">← All studies</a>
         <span class="t-small">{pieces(items.length)}</span>
       </div>
       <h1 id="gh-h" class="gh__title d">{d.title}</h1>
@@ -55,7 +55,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
         <ul class="list">
           {otherRows.map(({ g, peek }) => (
             <li>
-              <a href={`/wireframe/studies/${g.id}`} data-peek={peek}>
+              <a href={`/studies/${g.id}`} data-peek={peek}>
                 <span class="list__name d">{g.data.title}</span>
                 <span class="list__note t-small">{pieces(g.data.items.length)}</span>
               </a>
