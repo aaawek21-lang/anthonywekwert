@@ -56,43 +56,16 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
       <p class="hero__tag d">Brand designer<br />and <em>art director</em></p>
       <p class="t-small">Creative Advertising senior at Michigan State. Silver and Bronze Addy winner, 2026.</p>
       <p class="t-small">Based in East Lansing, MI. Open to full-time roles from May 2027.</p>
-      <a class="hero__scroll t-small" href="#about">Scroll</a>
+      <a class="hero__scroll t-small" href="#work">Scroll</a>
     </div>
   </section>
 
-  <!-- 01 About -->
-  <section id="about" class="about g-light pad" data-ground="light" aria-labelledby="about-h">
-    <div class="wrap">
-      <p class="label"><i></i><span>01</span> About</p>
-      <h2 id="about-h" class="vh">About</h2>
-      <p class="statement" data-reveal>Brand designer and Creative Advertising student at Michigan State, graduating May 2027. I design brand guidelines, packaging, and visual systems that help ideas stand out. Silver and Bronze Addy winner. I run brand and social for my fraternity chapter and DJ for crowds of 500+ in East Lansing.</p>
-
-      <div class="about__grid">
-        <div class="about__photo">
-          <img src={me.src} srcset={me.srcset} sizes="(max-width: 767px) 90vw, 30vw" width={me.width} height={me.height} alt="Anthony Wekwert on a city street" loading="lazy" />
-        </div>
-        <p class="t-body">I'm a senior in Creative Advertising at Michigan State, graduating May 2027. I run brand and social for the Alpha Sigma Phi chapter, and I spent last summer at Get Up Creative.</p>
-        <p class="t-body">Most weekends I'm DJing at Harper's in East Lansing. When I'm not, I'm producing minimal deep tech or watching the Pistons.</p>
-        <ul class="pills">
-          {skills.map((s) => <li>{s}</li>)}
-        </ul>
-      </div>
-
-      <ul class="stats">
-        <li><b class="d" data-count="2">2</b><span>Addy awards, 2026</span></li>
-        <li><b class="d" data-count="3">3</b><span>Dean's List terms</span></li>
-        <li><b class="d" data-count="2" data-suffix="+">2+</b><span>Years DJing at Harper's</span></li>
-        <li><b class="d">00</b><span>Your number here</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 02 Work: the screen holds still while the cards slide left (once there are four or more) -->
-  <section id="work" class={`work g-dark${few ? ' work--few' : ''}`} data-ground="dark" aria-labelledby="work-h">
+  <!-- 01 Work: the screen holds still while the cards slide left (once there are four or more) -->
+  <section id="work" class={`work g-light${few ? ' work--few' : ''}`} data-ground="light" aria-labelledby="work-h">
     <div class="work__pin">
       <div class="wrap work__head">
         <div>
-          <p class="label"><i></i><span>02</span> Selected work</p>
+          <p class="label"><i></i><span>01</span> Selected work</p>
           <h2 id="work-h" class="work__title d">Things I've<br />made lately</h2>
         </div>
         {!few && <p class="work__count d" aria-hidden="true"><b data-count-now>01</b> / {n}</p>}
@@ -117,10 +90,10 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
     </div>
   </section>
 
-  <!-- 03 Studies: the groups as giant names; each opens a page with every piece -->
-  <section id="studies" class="studies g-light pad" data-ground="light" aria-labelledby="studies-h">
+  <!-- 02 Studies: the groups as giant names; each opens a page with every piece -->
+  <section id="studies" class="studies g-dark pad" data-ground="dark" aria-labelledby="studies-h">
     <div class="wrap">
-      <p class="label"><i></i><span>03</span> Studies and side work</p>
+      <p class="label"><i></i><span>02</span> Studies and side work</p>
       <h2 id="studies-h" class="vh">Studies and side work</h2>
       <ul class="list">
         {studyRows.map(({ g, peek }) => (
@@ -135,10 +108,54 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
     </div>
   </section>
 
-  <!-- 04 Process -->
-  <section id="process" class="process g-dark pad" data-ground="dark" aria-labelledby="process-h">
+  <!-- 03 About -->
+  <section id="about" class="about g-light pad" data-ground="light" aria-labelledby="about-h">
     <div class="wrap">
-      <p class="label"><i></i><span>04</span> How I work</p>
+      <p class="label"><i></i><span>03</span> About</p>
+      <h2 id="about-h" class="vh">About</h2>
+      <p class="statement" data-reveal>Brand designer and Creative Advertising student at Michigan State, graduating May 2027. I design brand guidelines, packaging, and visual systems that help ideas stand out. Silver and Bronze Addy winner. I run brand and social for my fraternity chapter and DJ for crowds of 500+ in East Lansing.</p>
+
+      <div class="about__grid">
+        <div class="about__photo">
+          <img src={me.src} srcset={me.srcset} sizes="(max-width: 767px) 90vw, 30vw" width={me.width} height={me.height} alt="Anthony Wekwert on a city street" loading="lazy" />
+        </div>
+        <p class="t-body">I'm a senior in Creative Advertising at Michigan State, graduating May 2027. I run brand and social for the Alpha Sigma Phi chapter, and I spent last summer at Get Up Creative.</p>
+        <p class="t-body">Most weekends I'm DJing at Harper's in East Lansing. When I'm not, I'm producing minimal deep tech or watching the Pistons.</p>
+        <ul class="pills">
+          {skills.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+
+      <ul class="stats">
+        <li><b class="d" data-count="2">2</b><span>Addy awards, 2026</span></li>
+        <li><b class="d" data-count="3">3</b><span>Dean's List terms</span></li>
+        <li><b class="d" data-count="2" data-suffix="+">2+</b><span>Years DJing at Harper's</span></li>
+        <li><b class="d">00</b><span>Your number here</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 04 Experience -->
+  <section id="experience" class="xp g-dark pad" data-ground="dark" aria-labelledby="xp-h">
+    <div class="wrap">
+      <p class="label"><i></i><span>04</span> Experience</p>
+      <h2 id="xp-h" class="vh">Experience</h2>
+      <ul class="xp__grid">
+        {timeline.map((t) => (
+          <li>
+            <b class="xp__when d">{t.when}</b>
+            <span class="xp__role">{t.role}</span>
+            <span class="t-small">{t.org}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 05 Process -->
+  <section id="process" class="process g-light pad" data-ground="light" aria-labelledby="process-h">
+    <div class="wrap">
+      <p class="label"><i></i><span>05</span> How I work</p>
       <h2 id="process-h" class="vh">How I work</h2>
       <ol class="steps">
         <li class="step">
@@ -161,23 +178,6 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
         </li>
       </ol>
       <p class="draft">Draft copy</p>
-    </div>
-  </section>
-
-  <!-- 05 Experience -->
-  <section id="experience" class="xp g-light pad" data-ground="light" aria-labelledby="xp-h">
-    <div class="wrap">
-      <p class="label"><i></i><span>05</span> Experience</p>
-      <h2 id="xp-h" class="vh">Experience</h2>
-      <ul class="xp__grid">
-        {timeline.map((t) => (
-          <li>
-            <b class="xp__when d">{t.when}</b>
-            <span class="xp__role">{t.role}</span>
-            <span class="t-small">{t.org}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 
