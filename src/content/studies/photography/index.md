@@ -1,6 +1,6 @@
 ---
 title: Photography
-order: 3
+order: 2
 blurb: Shot on a Canon Rebel T7.
 items:
   - image: ./jeep.jpg

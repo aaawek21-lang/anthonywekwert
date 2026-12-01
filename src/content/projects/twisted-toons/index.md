@@ -1,0 +1,28 @@
+---
+title: Twisted Toons
+line: Spec hard seltzer brand packaging
+summary: What happens when a hard seltzer gets sucked into a 1940s cartoon?
+order: 2
+role: Packaging
+madeAt: Michigan State University
+tools: Illustrator, Photoshop
+year: ''
+tags: [Cans, Illustration, Brand]
+cover: ./cover.jpg
+coverAlt: Three Twisted Toons cans in a row, Royal Peach, Lieut. Lemon and Cherry Bomb
+
+images:
+  - image: ./lemon-ace.jpg
+    alt: Lemon Ace can bursting out of a splash
+    title: Lemon Ace
+  - image: ./cherry-bomb.jpg
+    alt: Cherry Bomb can bursting out of a splash
+    title: Cherry Bomb
+  - image: ./peach-panic.jpg
+    alt: Peach Panic can bursting out of a splash
+    title: Peach Panic
+  - image: ./lemon-ace-label.jpg
+    alt: Lemon Ace label laid flat beside the can, with flavor notes, nutrition facts and a backstory
+    title: Lemon Ace label
+    caption: The full wrap, laid flat.
+---

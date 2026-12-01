@@ -27,9 +27,9 @@
       },
       {
         "rule": "design-system-font",
-        "value": "archivo",
-        "createdAt": "2026-11-30T20:20:15.771Z",
-        "reason": "user confirmed adding a condensed display face for headings (2026-11-30); Archivo is the wireframe stand-in until he picks one"
+        "value": "anybody",
+        "createdAt": "2026-11-30T21:37:56.364Z",
+        "reason": "user confirmed Anybody as the heading face on 2026-11-30, picked from three options"
       }
     ]
   }

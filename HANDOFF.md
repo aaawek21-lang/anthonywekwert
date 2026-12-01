@@ -10,8 +10,12 @@ Anthony asked to rebuild the site on the layout and interactions of leandropuca.
 
 - `/wireframe` is the home page, `/wireframe/work/<folder>` the project pages and `/wireframe/studies/<folder>` the group pages. The shared shell is `src/layouts/Site.astro`.
 - Work now lives in `src/content/projects/` and `src/content/studies/` (Astro content collections, schema in `src/content.config.ts`). `ADDING-WORK.md` explains it in plain words. The old pages still read `src/data/projects.ts` and `src/assets/work/`, so the images exist in both places until the switch.
-- His answers so far: mixed navy and white screens; a condensed display face for big headings (Archivo is the stand-in); hero is his surname, smaller, sitting low on the bottom strip (he picked version B of three); Studies groups are Posters, Graphics, Photography; extra sections are the giant list and process cards.
+- His answers so far: mixed navy and white screens; a condensed display face for big headings: **Anybody** at 60% width, weight 800 (picked Nov 30 over Sofia Sans Extra Condensed and League Gothic); hero is his surname, smaller, sitting low on the bottom strip (he picked version B of three); Studies groups are Posters, Graphics, Photography; extra sections are the giant list and process cards.
 - Colored Nov 30 in the PDF blues: navy and white screens; blue is text only on white, pale is the accent on navy, blue is a fill (hovered card, cursor, resume button, the marker behind "art director"). Work photos are in full color. The hero headshot is tinted navy with `mix-blend-mode: luminosity` over a navy box.
+- Work section shows only Vita Lenta and Twisted Toons (Crunchy's, Spotify, ASP have `hide: true`). Three or fewer cards sit side by side; four or more turn the sideways scroll back on.
+- Project pages show the work in a justified grid (rows share a height, every piece at its own shape) and support video (`video:` entries, compressed with ffmpeg, which is now installed via Homebrew).
+- Full-size exports live in `originals/` (gitignored, ~127 MB). Web copies in `src/content` are 2400px JPGs.
+- Studies groups: Design Studies (Sanuk, Midnight Manor for now) and Photography. Anthony is still adding to Design Studies: his `Artboard 1.png` (NBA infographic, low-res; a sharper copy is in git history as `graphics/artboard.jpg`) and `Project 3.pdf` (vector Lumina map) sit in `src/content/studies/graphics/`, not wired in yet.
 - Preview server: `wireframe` in `.claude/launch.json`, port 4322, run with `--ignore-lock` so it can sit next to another session's server.
 - Hero photo: `src/assets/about/hero.jpg`, an AI headshot he made with Higgsfield after several rounds (earlier ones looked older and too polished). It fills the hero; the About section still uses the real street photo.
 
@@ -45,7 +49,7 @@ Leave `.agents/`, `.claude/skills/` and `skills-lock.json` out. That's the 43 MB
 - `src/pages/index.astro`, the home page, in order:
   1. Navy hero: the name big, a rotating "brand designer / art director / DJ", and the Vita Lenta cover off the right edge.
   2. Vita Lenta.
-  3. Twisted Toonz.
+  3. Twisted Toons.
   4. Studies and photos (giant type).
   5. The "Who am I?" teaser.
   6. The close.

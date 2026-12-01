@@ -41,14 +41,26 @@ const projects = defineCollection({
           steps: z.array(z.object({ title: z.string(), body: z.string() })),
         })
         .optional(),
+      // The work: images and videos, shown in a grid at their own shapes (never cropped).
+      // Each entry is either `image: ./file.jpg` or `video: ./file.mp4`.
       images: z
         .array(
-          z.object({
-            image: image(),
-            alt: z.string(),
-            title: z.string().default(''),
-            caption: z.string().default(''),
-          }),
+          z
+            .object({
+              image: image().optional(),
+              video: z.string().optional(),
+              // Videos only: a still shown before it plays, and its width ÷ height (1.78 for 16:9).
+              poster: image().optional(),
+              ratio: z.number().default(16 / 9),
+              // Videos only: true for short clips that play silently on a loop; false shows play controls.
+              loop: z.boolean().default(false),
+              // true gives the entry a row to itself, full width.
+              wide: z.boolean().default(false),
+              alt: z.string().default(''),
+              title: z.string().default(''),
+              caption: z.string().default(''),
+            })
+            .refine((x) => !!x.image !== !!x.video, { message: 'Each entry needs either image: or video: (not both).' }),
         )
         .default([]),
     }),

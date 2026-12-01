@@ -12,7 +12,7 @@ const p = Object.fromEntries(projects.map((x) => [x.slug, x]));
 const img = (path: string, widths = [480, 800, 1200, 1600]) => pic(workImage(path), widths);
 
 const vl = p['vita-lenta'];
-const tt = p['twisted-toonz'];
+const tt = p['twisted-toons'];
 const ds = p['design-studies'];
 
 const hero = await img(vl.image);
@@ -72,7 +72,7 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
     </div>
   </section>
 
-  <!-- 03 Twisted Toonz -->
+  <!-- 03 Twisted Toons -->
   <section class="g-light" aria-labelledby="tt-h">
     <div class="wrap tt full">
       <div class="grid">
@@ -81,7 +81,7 @@ const ach = about.sections.find((s) => s.heading === 'Achievements')!.items;
         </div>
         <div style="grid-column: 7 / 13;" class="tt__side">
           <p class="t-body">{tt.kind}. {tt.summary}</p>
-          <a class="link more" href={`/work/${tt.slug}`}>See Twisted Toonz</a>
+          <a class="link more" href={`/work/${tt.slug}`}>See Twisted Toons</a>
         </div>
       </div>
       <div class="grid tt__row">

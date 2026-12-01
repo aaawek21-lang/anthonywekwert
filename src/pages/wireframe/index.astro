@@ -37,6 +37,8 @@ const timeline = [
 
 const skills = ['Brand identity', 'Packaging', 'Art direction', 'Social', 'Typography', 'Illustration', 'Motion', 'Photography', 'Illustrator', 'Photoshop', 'After Effects'];
 const n = String(cards.length).padStart(2, '0');
+// With three or fewer projects there's nothing to slide: the cards share the width instead.
+const few = cards.length <= 3;
 const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
 ---
 <Site title="Wireframe: home" ground="dark" contactNo="06">
@@ -85,15 +87,15 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
     </div>
   </section>
 
-  <!-- 02 Work: the screen holds still while the cards slide left -->
-  <section id="work" class="work g-dark" data-ground="dark" aria-labelledby="work-h">
+  <!-- 02 Work: the screen holds still while the cards slide left (once there are four or more) -->
+  <section id="work" class={`work g-dark${few ? ' work--few' : ''}`} data-ground="dark" aria-labelledby="work-h">
     <div class="work__pin">
       <div class="wrap work__head">
         <div>
           <p class="label"><i></i><span>02</span> Selected work</p>
           <h2 id="work-h" class="work__title d">Things I've<br />made lately</h2>
         </div>
-        <p class="work__count d" aria-hidden="true"><b data-count-now>01</b> / {n}</p>
+        {!few && <p class="work__count d" aria-hidden="true"><b data-count-now>01</b> / {n}</p>}
       </div>
       <div class="work__rail">
         <ol class="work__track">
@@ -102,7 +104,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
               <a class="card__in" href={`/wireframe/work/${p.id}`} data-cursor="View">
                 <div class="card__top t-small"><span>{p.data.role}</span><span>{String(i + 1).padStart(2, '0')} / {n}</span></div>
                 <div class="card__img">
-                  {img ? <img src={img.src} srcset={img.srcset} sizes="(max-width: 767px) 80vw, 400px" width={img.width} height={img.height} alt={p.data.coverAlt} loading="lazy" /> : <span class="t-small">Image to come</span>}
+                  {img ? <img src={img.src} srcset={img.srcset} sizes={few ? '(max-width: 767px) 90vw, 45vw' : '(max-width: 767px) 80vw, 400px'} width={img.width} height={img.height} alt={p.data.coverAlt} loading="lazy" /> : <span class="t-small">Image to come</span>}
                 </div>
                 <h3 class="card__title d">{p.data.title}</h3>
                 <p class="card__line">{p.data.line}</p>
@@ -188,8 +190,8 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   /* The black-and-white photo takes the navy as its color: same light and shadow, tinted blue, flat */
   .hero__photo { position: absolute; inset: 64px 0 0 0; background: var(--navy); }
   .hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 80% 25%; mix-blend-mode: luminosity; }
-  .hero__name { position: absolute; z-index: 1; left: calc(var(--gutter) - 0.03em); bottom: 150px; font-size: 19vw; margin: 0; white-space: nowrap; font-family: var(--disp); font-stretch: 62%; font-weight: 800; line-height: .8; letter-spacing: -0.02em; color: var(--white); }
-  .hero__ch { display: inline-block; font-variation-settings: "wght" var(--w, 800); transition: font-variation-settings .25s var(--ease); }
+  .hero__name { position: absolute; z-index: 1; left: calc(var(--gutter) - 0.03em); bottom: 150px; font-size: min(calc(68.8vw / var(--hero-r)), 20vw); margin: 0; white-space: nowrap; font-family: var(--disp); font-stretch: var(--disp-stretch); font-weight: var(--disp-weight); line-height: .8; letter-spacing: -0.02em; color: var(--white); }
+  .hero__ch { display: inline-block; font-variation-settings: var(--axis) calc(var(--rest) + var(--k, 0) * var(--delta)); transition: font-variation-settings .25s var(--ease); }
 
   .hero__foot { position: absolute; z-index: 1; left: 0; right: 0; bottom: 36px; display: grid; grid-template-columns: 4fr 3fr 3fr 1fr; gap: 32px; align-items: end; }
   .hero__tag { font-size: clamp(28px, 2.6vw, 40px); }
@@ -230,6 +232,11 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   .card__in:hover .card__img img { transform: scale(1.03); }
   .card__title { font-size: clamp(40px, 3.6vw, 56px); margin-top: 8px; }
   .card__line { font-size: 15px; line-height: 1.5; color: var(--soft); min-height: 4.5em; }
+  /* Few projects: no pin, no slide; the cards split the width */
+  .work--few .work__pin { position: static; height: auto; padding: 140px 0 120px; justify-content: flex-start; }
+  .work--few .work__rail { padding: 0 var(--gutter); }
+  .work--few .work__track { width: auto; padding: 0; }
+  .work--few .card { flex: 1 1 0; width: auto; }
 
   /* Experience */
   .xp__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px 32px; }
@@ -239,7 +246,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
 
   @media (max-width: 767px) {
     .hero__photo img { object-position: 90% 25%; }
-    .hero__name { font-size: 24vw; left: calc(20px - 0.03em); bottom: 236px; }
+    .hero__name { font-size: min(calc(86.9vw / var(--hero-r)), 26vw); left: calc(20px - 0.03em); bottom: 236px; }
     .hero__foot { grid-template-columns: 1fr; gap: 12px; bottom: 28px; }
     .hero__scroll { display: none; }
     .about__grid, .xp__grid { grid-template-columns: 1fr; }
@@ -252,5 +259,9 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
     .work__rail { padding: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
     .work__track { padding: 0 20px; gap: 16px; }
     .card { width: 80vw; scroll-snap-align: center; }
+    .work--few .work__pin { padding: 104px 0 80px; }
+    .work--few .work__rail { padding: 0 20px; overflow: visible; }
+    .work--few .work__track { flex-direction: column; }
+    .work--few .card { width: auto; }
   }
 </style>

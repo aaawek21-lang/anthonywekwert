@@ -9,7 +9,7 @@ tools: Illustrator, After Effects, Photoshop
 year: ''
 tags: [Identity, Packaging, Motion]
 cover: ./cover.jpg
-coverAlt: Vita Lenta coffee cups in dark red, black and cream with line-art botanical marks
+coverAlt: Vita Lenta paper cups in deep red and charcoal with the VL monogram and olive branch
 
 overview:
   headline: A rebellious return to the slow life.
@@ -28,14 +28,23 @@ approach:
       body: "[A sentence or two.]"
 
 images:
-  - image: ./slide-14.jpg
-    alt: Vita Lenta brand slide
-    title: "[Name this slide]"
-    caption: "[What we're looking at, one or two sentences.]"
-  - image: ./slide-12.jpg
-    alt: Vita Lenta brand slide
-  - image: ./slide-15.jpg
-    alt: Vita Lenta brand slide
-  - image: ./slide-16.jpg
-    alt: Vita Lenta brand slide
+  - video: ./film.mp4
+    poster: ./film-poster.jpg
+    ratio: 1.78
+    wide: true
+    alt: Vita Lenta brand film, a walk through the brand guidelines
+    title: Brand film
+    caption: A one-minute walk through the brand guidelines.
+  - image: ./logo.jpg
+    alt: Vita Lenta logo, a gondolier on an olive branch, in deep red on cream
+    title: Logo
+  - video: ./poster-wall.mp4
+    poster: ./poster-wall-still.jpg
+    ratio: 1.5
+    loop: true
+    alt: Three Vita Lenta posters on a stone wall, the middle one animating in
+    title: Poster wall
+  - image: ./bucket-hat.jpg
+    alt: Cream bucket hat with the Vita Lenta logo
+    title: Bucket hat
 ---

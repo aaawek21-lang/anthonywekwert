@@ -1,7 +1,8 @@
 ---
 // A project page, one per folder in src/content/projects.
 // Order: hero (title, facts, cover), then whichever of these the project's index.md fills in,
-// numbered as they appear: Overview, The brief, Approach, The work (images with sticky notes).
+// numbered as they appear: Overview, The brief, Approach, The work (images and videos in a grid
+// that keeps every piece at its own shape: each row shares one height, so nothing is cropped).
 // Then the next project and the shared contact close. Grounds alternate dark and light.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Site from '../../../layouts/Site.astro';
@@ -24,7 +25,44 @@ const { project, next, prev } = Astro.props;
 const d = project.data;
 
 const cover = d.cover ? await pic(d.cover, [800, 1200, 1600, 2000]) : null;
-const shots = await Promise.all(d.images.map(async (s) => ({ ...s, img: await pic(s.image, [800, 1200, 1600]) })));
+
+// Videos sit in the project folder like images; Vite copies each one into the build and gives its URL.
+const videoFiles = import.meta.glob<string>('/src/content/projects/**/*.{mp4,webm,mov}', { eager: true, query: '?url', import: 'default' });
+const videoUrl = (rel: string) => {
+  const url = videoFiles[`/src/content/projects/${project.id}/${rel.replace(/^\.\//, '')}`];
+  if (!url) throw new Error(`Video not found: ${rel} in src/content/projects/${project.id}/`);
+  return url;
+};
+
+const shots = await Promise.all(
+  d.images.map(async (s) => {
+    if (s.image) {
+      const img = await pic(s.image, [800, 1200, 1600, 2000]);
+      return { ...s, img, src: '', posterSrc: '', ar: img.width / img.height };
+    }
+    const posterSrc = s.poster ? (await pic(s.poster, [1600])).src : '';
+    return { ...s, img: null, src: videoUrl(s.video!), posterSrc, ar: s.ratio };
+  }),
+);
+
+// Pack the pieces into rows. A row closes once its shapes add up to about a 2.6:1 strip
+// (roughly 500px tall across the page); a wide piece gets a row to itself. A last row that
+// can't fill the strip keeps that height instead of stretching, so a lone piece never blows up.
+type Shot = (typeof shots)[number];
+const STRIP = 2.6;
+const rows: { items: Shot[]; fill: number }[] = [];
+let row: Shot[] = [];
+const sum = (r: Shot[]) => r.reduce((a, b) => a + b.ar, 0);
+for (const sh of shots) {
+  if (sh.wide) {
+    if (row.length) { rows.push({ items: row, fill: Math.min(1, sum(row) / STRIP) }); row = []; }
+    rows.push({ items: [sh], fill: 1 });
+    continue;
+  }
+  row.push(sh);
+  if (sum(row) >= STRIP * 0.9) { rows.push({ items: row, fill: 1 }); row = []; }
+}
+if (row.length) rows.push({ items: row, fill: Math.min(1, sum(row) / STRIP) });
 
 const facts = [
   ['Role', d.role],
@@ -61,7 +99,7 @@ const nextGround: 'light' | 'dark' = kinds.length % 2 === 0 ? 'light' : 'dark';
         </dl>
       )}
     </div>
-    <div class="wrap ph__cover">
+    <div class="wrap ph__cover" style={cover ? `--ar: ${cover.width / cover.height}` : undefined}>
       {cover ? (
         <img src={cover.src} srcset={cover.srcset} sizes="(max-width: 767px) 90vw, 1320px" width={cover.width} height={cover.height} alt={d.coverAlt} fetchpriority="high" />
       ) : (
@@ -117,20 +155,31 @@ const nextGround: 'light' | 'dark' = kinds.length % 2 === 0 ? 'light' : 'dark';
       <div class="wrap">
         <p class="label"><i></i><span>{no('work')}</span> The work</p>
         <h2 id="wk-h" class="vh">The work</h2>
-        <ol class="shots">
-          {shots.map((s, i) => (
-            <li class="shot">
-              <div class="shot__note">
-                <b class="shot__n d">{String(i + 1).padStart(2, '0')}</b>
-                {s.title && <h3 class="shot__h d">{s.title}</h3>}
-                {s.caption && <p class="t-body">{s.caption}</p>}
-              </div>
-              <figure class="shot__img">
-                <img src={s.img.src} srcset={s.img.srcset} sizes="(max-width: 767px) 90vw, 66vw" width={s.img.width} height={s.img.height} alt={s.alt} loading="lazy" decoding="async" />
-              </figure>
-            </li>
+        <div class="jgrid">
+          {rows.map((r) => (
+            <div class="jrow" style={`--fill: ${r.fill}`}>
+              {r.items.map((s) => (
+                <figure class="jit" style={`--ar: ${s.ar}`}>
+                  <div class="jit__media">
+                    {s.img ? (
+                      <img src={s.img.src} srcset={s.img.srcset} sizes={`(max-width: 767px) 90vw, ${Math.round((s.ar / sum(r.items)) * 100 * r.fill)}vw`} width={s.img.width} height={s.img.height} alt={s.alt} loading="lazy" decoding="async" />
+                    ) : s.loop ? (
+                      <video src={s.src} poster={s.posterSrc || undefined} muted loop playsinline preload="metadata" data-loop aria-label={s.alt || undefined}></video>
+                    ) : (
+                      <video src={s.src} poster={s.posterSrc || undefined} controls playsinline preload="none" aria-label={s.alt || undefined}></video>
+                    )}
+                  </div>
+                  {(s.title || s.caption) && (
+                    <figcaption>
+                      {s.title && <b>{s.title}</b>}
+                      {s.caption && <span class="t-small">{s.caption}</span>}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   )}
@@ -159,7 +208,8 @@ const nextGround: 'light' | 'dark' = kinds.length % 2 === 0 ? 'light' : 'dark';
   .ph__facts { margin: 48px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; border-top: 1px solid var(--rule); padding-top: 20px; }
   .ph__facts dt { margin-bottom: 6px; }
   .ph__facts dd { margin: 0; font-size: 15px; }
-  .ph__cover { margin-top: 56px; aspect-ratio: 16 / 9; background: var(--block-dark); display: grid; place-items: center; overflow: hidden; }
+  /* The cover at its own shape, as wide as the page allows without running past about one screen tall */
+  .ph__cover { margin-top: 56px; aspect-ratio: var(--ar, 16 / 9); width: min(var(--edge), calc(82svh * var(--ar, 1.78))); margin-left: var(--gutter); background: var(--block-dark); display: grid; place-items: center; overflow: hidden; }
   .ph__cover img { width: 100%; height: 100%; object-fit: cover; }
 
   .cs__split { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: start; }
@@ -167,14 +217,14 @@ const nextGround: 'light' | 'dark' = kinds.length % 2 === 0 ? 'light' : 'dark';
   .cs__h--wide { max-width: 20ch; margin-bottom: 56px; }
   .cs__body { font-size: 18px; line-height: 1.6; color: var(--soft); padding-top: 60px; max-width: 40ch; }
 
-  /* The work: the note sticks while its image scrolls past */
-  .shots { display: flex; flex-direction: column; gap: 120px; }
-  .shot { display: grid; grid-template-columns: 4fr 8fr; gap: 48px; align-items: start; }
-  .shot__note { position: sticky; top: 112px; display: flex; flex-direction: column; gap: 16px; }
-  .shot__n { font-size: 40px; color: var(--acc); }
-  .shot__h { font-size: clamp(32px, 3vw, 48px); }
-  .shot__img { background: var(--panel); }
-  .shot__img img { width: 100%; }
+  /* The work: rows share one height; each piece's width follows its own shape, so nothing is cropped */
+  .jgrid { display: flex; flex-direction: column; gap: 24px; }
+  .jrow { display: flex; gap: 24px; width: calc(var(--fill) * 100%); }
+  .jit { flex: var(--ar) 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .jit__media { aspect-ratio: var(--ar); background: var(--panel); overflow: hidden; }
+  .jit__media img, .jit__media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .jit figcaption { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; }
+  .jit figcaption b { font-weight: 500; }
 
   .nx__title { display: inline-block; font-size: clamp(96px, 16vw, 260px); line-height: .82; text-decoration: none; }
   .nx__line { margin-top: 20px; }
@@ -183,11 +233,13 @@ const nextGround: 'light' | 'dark' = kinds.length % 2 === 0 ? 'light' : 'dark';
   @media (max-width: 767px) {
     .ph { padding: 96px 0 80px; }
     .ph__facts { grid-template-columns: 1fr 1fr; }
-    .ph__cover { margin-top: 40px; aspect-ratio: 4 / 3; }
-    .cs__split, .shot { grid-template-columns: 1fr; gap: 24px; }
+    .ph__cover { margin-top: 40px; width: var(--edge); }
+    .cs__split { grid-template-columns: 1fr; gap: 24px; }
     .cs__body { padding-top: 0; }
-    .shots { gap: 64px; }
-    .shot__note { position: static; }
+    .jgrid { gap: 32px; }
+    .jrow { flex-direction: column; width: 100%; gap: 32px; }
+    .jit { flex: none; }
+    .jit figcaption { flex-direction: column; gap: 4px; }
     .nx__foot { flex-direction: column; gap: 0; }
   }
 </style>

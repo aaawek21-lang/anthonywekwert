@@ -32,3 +32,6 @@ shots/
 !.taste-skill/waivers.json
 !.taste-skill/history.json
 !.taste-skill/layout-history.json
+
+# full-size exports kept on this Mac only; the site uses the web copies in src/content
+originals/

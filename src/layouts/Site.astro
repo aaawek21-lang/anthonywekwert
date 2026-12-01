@@ -4,7 +4,8 @@
 // scratch with his content, in the four blues from his brand guidelines PDF.
 // Screens alternate navy and white. Blue is text only on white (4.6:1); on navy the
 // accent is pale, and blue is a fill (hovered card, cursor, resume button, the hero marker).
-// The condensed face (Archivo at its narrowest) is a stand-in until he picks one.
+// Headings: Anybody, narrowed to 60% width at weight 800 (picked Nov 30 from three options).
+// Everything else: Inter Tight, standing in for Neue Haas Grotesk.
 import { site } from '../data/site';
 interface Props {
   title: string;
@@ -29,7 +30,7 @@ const home = '/wireframe';
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -108,7 +109,7 @@ const home = '/wireframe';
     let distance = 0;
     const measure = () => {
       if (!work || !track) return;
-      if (!desk.matches) { work.style.height = ''; track.style.transform = ''; distance = 0; return; }
+      if (!desk.matches || work.classList.contains('work--few')) { work.style.height = ''; track.style.transform = ''; distance = 0; return; }
       distance = Math.max(0, track.scrollWidth - track.parentElement!.clientWidth);
       work.style.height = `${innerHeight + distance}px`;
     };
@@ -145,6 +146,21 @@ const home = '/wireframe';
       const max = rail.scrollWidth - rail.clientWidth;
       if (max > 0 && countNow) countNow.textContent = pad(Math.round((rail.scrollLeft / max) * (total - 1)) + 1);
     }, { passive: true });
+
+    // Short looping clips play silently while on screen and pause off screen.
+    // With reduced motion they stay still and get play controls instead.
+    const loops = [...document.querySelectorAll<HTMLVideoElement>('video[data-loop]')];
+    if (reduce) loops.forEach((v) => { v.controls = true; });
+    else if (loops.length) {
+      const vo = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          const v = en.target as HTMLVideoElement;
+          if (en.isIntersecting) v.play().catch(() => { v.controls = true; });
+          else v.pause();
+        });
+      }, { threshold: 0.25 });
+      loops.forEach((v) => vo.observe(v));
+    }
 
     // Stats count up once when they come into view.
     if (!reduce) {
@@ -206,7 +222,7 @@ const home = '/wireframe';
         b.addEventListener('pointerleave', () => { b.style.transform = ''; });
       });
 
-      // Hero: letters near the mouse get heavier.
+      // Hero: letters near the mouse pull thinner (each font sets its axis and range).
       if (hero && !reduce) {
         const chars = [...hero.querySelectorAll<HTMLElement>('.hero__ch')];
         let hx = -9999, hy = -9999, queued = false;
@@ -216,7 +232,7 @@ const home = '/wireframe';
             const r = c.getBoundingClientRect();
             if (!r.width) return;
             const k = clamp(1 - Math.hypot(hx - (r.left + r.width / 2), hy - (r.top + r.height / 2)) / 380);
-            c.style.setProperty('--w', String(Math.round(500 + 400 * k * k)));
+            c.style.setProperty('--k', (k * k).toFixed(3));
           });
         };
         hero.addEventListener('pointermove', (e) => { hx = e.clientX; hy = e.clientY; if (!queued) { queued = true; requestAnimationFrame(paint); } });
@@ -233,7 +249,13 @@ const home = '/wireframe';
     --navy: #112D4E; --blue: #3F72AF; --pale: #DBE2EF; --white: #F9F7F7;
     --dark: var(--navy); --light: var(--white); --block: var(--pale); --block-dark: #1C3B60;
     --sans: "Inter Tight", system-ui, sans-serif;
-    --disp: "Archivo", "Inter Tight", sans-serif;
+    /* Heading face: Anybody, narrowed and heavy.
+       --hero-r is the width of WEKWERT in em, which sizes the hero name to a set width
+       (capped so it never covers the face in the photo).
+       --axis/--rest/--delta drive the hero hover: letters near the mouse thin from 800 to 350. */
+    --disp: "Anybody", "Inter Tight", sans-serif;
+    --disp-stretch: 60%; --disp-weight: 800; --disp-track: -0.01em;
+    --hero-r: 2.95; --axis: "wght"; --rest: 800; --delta: -450;
     --edge: min(1320px, 100% - 96px);
     --gutter: calc((100vw - min(1320px, 100vw - 96px)) / 2);
     --ease: cubic-bezier(.25, 1, .5, 1);
@@ -262,13 +284,13 @@ const home = '/wireframe';
   .pad { padding: 140px 0 120px; }
 
   /* The condensed display face: caps, tight, heavy */
-  .d { font-family: var(--disp); font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: .88; }
+  .d { font-family: var(--disp); font-stretch: var(--disp-stretch); font-weight: var(--disp-weight); text-transform: uppercase; letter-spacing: var(--disp-track); line-height: .88; }
   .t-lead { font-size: 20px; line-height: 1.45; max-width: 36ch; }
   .t-body { font-size: 16px; line-height: 1.6; color: var(--soft); max-width: 44ch; }
   .t-small { font-size: 13px; line-height: 1.5; color: var(--soft); }
   .label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--soft); margin-bottom: 40px; }
   .label i { width: 8px; height: 8px; background: var(--blue); }
-  .label span { font-family: var(--disp); font-stretch: 62%; font-weight: 800; font-size: 20px; color: var(--acc); }
+  .label span { font-family: var(--disp); font-stretch: var(--disp-stretch); font-weight: var(--disp-weight); font-size: 20px; color: var(--acc); }
   .draft { display: inline-block; margin-top: 16px; font-size: 11px; letter-spacing: .04em; padding: 3px 8px; border: 1px dashed var(--soft); color: var(--soft); }
   .link { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; transition: background-size .3s var(--ease); }
   .link:hover { background-size: 0 1px; background-position: 100% 100%; }
@@ -284,7 +306,7 @@ const home = '/wireframe';
   .nav[data-ground="dark"] { color: var(--white); background: var(--navy); }
   .nav[data-ground="light"] { color: var(--navy); background: var(--white); box-shadow: inset 0 -1px 0 #D9DEE6; }
   .nav__in { height: 100%; display: flex; align-items: center; justify-content: space-between; }
-  .nav__mark { font-family: var(--disp); font-stretch: 62%; font-weight: 800; text-transform: uppercase; font-size: 20px; text-decoration: none; }
+  .nav__mark { font-family: var(--disp); font-stretch: var(--disp-stretch); font-weight: var(--disp-weight); text-transform: uppercase; font-size: 20px; text-decoration: none; }
   .nav__links { display: flex; gap: 28px; font-size: 14px; }
   .nav__links a { text-decoration: none; }
   .nav__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
