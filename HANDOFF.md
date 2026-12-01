@@ -1,178 +1,165 @@
 # Handoff: anthonywekwert.com
 
-Written Nov 30, 2026. Covers the Nov 28–30 session and replaces the Nov 28 handoff. Read this first, then CLAUDE.md. Note: CLAUDE.md's palette and font sections are out of date; this file wins where they disagree.
+Written Nov 30, 2026, end of day. Covers the Nov 30 session, where the site was rebuilt on the layout and interactions of leandropuca.it. Replaces every earlier handoff.
+
+Read this first, then CLAUDE.md. CLAUDE.md's palette, typography and "one typeface" sections are out of date. This file wins where they disagree.
 
 ---
-
-## 0. The current site (Nov 30, later)
-
-Anthony asked to rebuild the site on the layout and interactions of leandropuca.it, in his own colors. It was built as a gray wireframe at `/wireframe`, styled, then moved to the real addresses on Nov 30:
-
-- `/` is the home page, `/work/<folder>` the project pages, `/studies/<folder>` the group pages, plus a 404. The shared shell is `src/layouts/Site.astro`.
-- `/about`, `/work` and `/wireframe` redirect to `/#about`, `/#work` and `/` (`redirects` in `astro.config.mjs`). There's no separate about page yet; the home page's About section covers it.
-- The old design (Wire and Kit layouts, `src/data/projects.ts`, `src/assets/work/`, `public/assets/` moments, the old about and credits pages) was removed in the same commit. It's all in git history before that commit if anything needs to come back. **Sections 1 onward below describe that old design.** Read them for history and the reasons behind choices, not for how the code works now.
-- `public/share.jpg` is a 1200×628 shot of the new hero.
-- Work lives in `src/content/projects/` and `src/content/studies/` (Astro content collections, schema in `src/content.config.ts`). `ADDING-WORK.md` explains it in plain words.
-- His answers so far: mixed navy and white screens; a condensed display face for big headings: **Anybody** at 60% width, weight 800 (picked Nov 30 over Sofia Sans Extra Condensed and League Gothic); hero is his surname, smaller, sitting low on the bottom strip (he picked version B of three); Studies groups are Posters, Graphics, Photography; extra sections are the giant list and process cards.
-- Colored Nov 30 in the PDF blues: navy and white screens; blue is text only on white, pale is the accent on navy, blue is a fill (hovered card, cursor, resume button, the marker behind "art director"). Work photos are in full color. The hero headshot is tinted navy with `mix-blend-mode: luminosity` over a navy box.
-- Work section shows only Vita Lenta and Twisted Toons (Crunchy's, Spotify, ASP have `hide: true`). Three or fewer cards sit side by side; four or more turn the sideways scroll back on.
-- Project pages show the work in a justified grid (rows share a height, every piece at its own shape) and support video (`video:` entries, compressed with ffmpeg, which is now installed via Homebrew).
-- Full-size exports live in `originals/` (gitignored, ~127 MB). Web copies in `src/content` are 2400px JPGs.
-- Studies groups: Design Studies (Sanuk, Midnight Manor for now) and Photography. Anthony is still adding to Design Studies: his `Artboard 1.png` (NBA infographic, low-res; a sharper copy is in git history as `graphics/artboard.jpg`) and `Project 3.pdf` (vector Lumina map) sit in `src/content/studies/graphics/`, not wired in yet.
-- Preview servers in `.claude/launch.json`: `wireframe` is the dev server (port 4322, `--ignore-lock` so it can sit next to another session's server on 4321; the name is left over from the wireframe stage). `built` serves the production build on 4323 after `npx astro build`.
-- Hero photo: `src/assets/about/hero.jpg`, an AI headshot he made with Higgsfield after several rounds (earlier ones looked older and too polished). It fills the hero; the About section still uses the real street photo.
 
 ## 1. Where things stand
 
-**Not committed yet.** The last commit is `5a1c74d` (the quieter pass), and it's pushed. Everything below it in this list is sitting uncommitted in the working tree. Commit it first thing:
+- **Everything is committed and pushed to `main`.** Cloudflare Workers Builds (project `anthonywekwert`) builds every push to `main`; the last builds passed. The workers.dev address is in the Cloudflare dashboard.
+- **The domain still points at Cargo.** Don't bring up the domain or deploys unless Anthony does (see section 5).
+- **Left out of git on purpose:**
+  - `.agents/`, `.claude/skills/`, `skills-lock.json`: the 43 MB tasteskill install.
+  - `src/content/studies/graphics/`: his unfinished Design Studies files (`Artboard 1.png`, `Project 3.pdf`). Not wired in.
+- **Placeholder text that is live right now:**
+  - Vita Lenta's Overview, Brief and Approach say "[Your words: …]".
+  - The home page Process section is my draft copy, with a "Draft copy" tag.
+  - The fourth stat on the home page is "00 / Your number here".
 
-- the new home and about swapped in at `/` and `/about` (the `/wireframe` pages are gone)
-- the project pages moved to the new look
-- the four scroll moments
-- the new `share.jpg`
-- the `.impeccable/config.json` ignores
-- the `moments` preview server in `.claude/launch.json`
+## 2. What we did today, in order
 
-Leave `.agents/`, `.claude/skills/` and `skills-lock.json` out. That's the 43 MB tasteskill install, kept out of the repo on purpose.
+1. Folded Lumina into Design Studies instead of its own project.
+2. Rebuilt the site on leandropuca.it's layout and interactions, in original code with his content. Gray wireframe at `/wireframe` first, styling second.
+3. His answers up front: mixed navy and white screens; a condensed face for big headings; his surname cropped big in the hero; a giant type list for side work; process cards.
+4. Hero: a headshot he made with Higgsfield (after several rounds; earlier ones looked older and too polished), the surname WEKWERT sitting low (version B of three), tagline "Brand designer and art director".
+5. Colored in the four blues from his brand guidelines PDF. Heading font: **Anybody** (option C of three).
+6. Built the content system: folders plus an `index.md` per project and per group, explained in `ADDING-WORK.md`.
+7. Work section: only Vita Lenta and Twisted Toons for now. Crunchy's, Spotify and Alpha Sigma Phi wait with `hide: true`.
+8. Wired in his new exports. Renamed and shrunk them, built a grid that keeps every piece at its own shape, and compressed the Vita Lenta videos with ffmpeg (installed via Homebrew with his OK). Full-size files live in `originals/`, which git ignores.
+9. Merged Posters and Graphics into one Design Studies group in the Studies list. He's still adding to it.
+10. Renamed Twisted Toonz to Twisted Toons to match the cans.
+11. Moved the new design to the real addresses and deleted the old design's code (Wire and Kit layouts, old project data, image copies, scroll moments, old about and credits pages). Added redirects, a new 404 and a new share image.
+12. Fixes he pointed at:
+    - the "art director" marker overlapping the line above
+    - the two hero blurbs starting at different heights
+    - the About statement now the paragraph from his resume, word for word
+    - the skill pills now the 8 skills from his resume, 4 across
+13. New home page order: Work, Studies, About, Experience, Process, Contact. Work is navy right under the hero (his call). "Let's talk" is white on the home page (his call).
 
-**Where the direction comes from:** Anthony's CAS 204 *Personal Brand Guidelines* PDF (`~/Desktop/FALL 26/CAS 204/Personal Brand Guidelines.pdf`). It's 9 slides: name, "Who am I", bio with a street photo, a mood board (music and DJ life), colors and type.
+## 3. How the site works now
 
-**Look:**
-- **Colors:** the PDF's four blues only. Navy `#112D4E`, blue `#3F72AF`, pale `#DBE2EF`, white `#F9F7F7`. The old red is gone. He chose this over my pushback, so don't reopen it unless he does.
-- **Blue as text:** only on white, where it reads at 4.6:1. On pale or navy, blue is a fill or a thin line, never text.
-- **Font:** Inter Tight (Google Fonts), standing in for Neue Haas Grotesk, which is paid. He picked Neue Haas over the PDF's Helvetica.
-- **Quiet:** after an `/impeccable quieter` pass, white and pale carry the pages, navy opens the home page and closes every page, and blue is the one accent. Weights are lighter, and there are no labels above headings and no arrow characters.
-- **Nav:** it takes the color of whatever screen is under it.
-- **One screen per section:** every section is exactly one or two screens tall at 1440×900, from the taste skill's layout rules.
+**Pages**
+- `/` home: `src/pages/index.astro`
+- `/work/<folder>` project pages: `src/pages/work/[slug].astro`
+- `/studies/<folder>` group pages: `src/pages/studies/[group].astro`
+- 404: `src/pages/404.astro`
+- `/about`, `/work` and `/wireframe` redirect to `/#about`, `/#work` and `/` (`redirects` in `astro.config.mjs`). There's no separate about page.
 
-**Code:**
-- `src/layouts/Wire.astro` is the shared layout for the home, about and project pages: nav, the "Let's talk" close, color tokens, and the moment loader.
-  - Its props are `page`, `ground` (the first screen's color, so the nav doesn't flash on load) and `moments` (which moments the page loads).
-  - `--bleed` pulls an image off the right edge. It uses only `vw`; see section 5 for why.
-- `src/pages/index.astro`, the home page, in order:
-  1. Navy hero: the name big, a rotating "brand designer / art director / DJ", and the Vita Lenta cover off the right edge.
-  2. Vita Lenta.
-  3. Twisted Toons.
-  4. Studies and photos (giant type).
-  5. The "Who am I?" teaser.
-  6. The close.
-- `src/pages/about.astro`, in order:
-  1. Pale hero: "Who am I?" and the street photo.
-  2. Resume, in 4 columns.
-  3. "After hours" on navy: music and DJing, with the Midnight Manor flyer.
-  4. The close.
-- `src/pages/work/[slug].astro`, the project pages:
-  1. Hero: the name big, spec rows, the cover off the right edge.
-  2. Images in groups of four, laid out by shape:
-     - Wide groups (slides, cans) show at their own shape with no panel. They take one screen, or two with one pair per screen.
-     - Tall groups (posters, photos) sit whole on pale panels.
-  3. Next project.
-  4. The close.
-  - Design Studies has no cover, so its hero shows a 4-image grid that leads with the Jeep.
-- **Still in the old navy, cream and red look (`Kit.astro`):** `/work` (the list), `/credits` and the 404 page.
-- `src/assets/about/anthony-street.jpg` is pulled from page 3 of the PDF. It fills the missing headshot.
-- `src/data/site.ts`: "A junior in college" is now "A senior in college".
-- `public/share.jpg` is a 1200×628 crop of the new navy hero.
+**Shared shell:** `src/layouts/Site.astro` holds the nav, cursor, hover peek, the "Let's talk" contact, the color tokens and every interaction script. Its props:
+- `ground`: the first screen's color, so the nav starts right.
+- `contactNo`: the number on the contact label ("06").
+- `contactGround`: the contact's color. Set it to the opposite of the section above it. The home page passes `light`; project pages work it out.
 
-**Motion:** taste-skill moments, plain JS with no React. They live in `public/assets/moments/` and are mapped to the palette in Wire's `:root`.
+**Home page sections and grounds**
 
-| Moment | Where | Notes |
+| # | Section | Ground |
 |---|---|---|
-| `giant-type-pass` | Home, Studies and photos | The Jeep shows through "Studies and photos" with `focusY: 44`, aimed at the trees and the red body. |
-| `picture-develops` | About hero photo | The film look, about 1.6 s, once. It also plays on phones. |
-| `line-carries-colour` | About, After hours | `--mo-from: var(--white)` |
-| `iris-opens` | Project pages, Next project | `--mo-from: var(--white)` |
+| | Hero | navy |
+| 01 | Work | navy |
+| 02 | Studies | white |
+| 03 | About | navy |
+| 04 | Experience | white |
+| 05 | Process | navy |
+| 06 | Contact | white |
 
-- **Rules:**
-  - One or two moments per page, and each moment once per page.
-  - `line-carries-colour` and `iris-opens` can't share a page.
-  - Both of those need their screen to sit on a different color than the screen before it.
-- **Phones and reduced motion:** everything except picture-develops shows as a still page. That's how the moments are built.
-- **Expected flags:** the taste skill lists giant type, line and iris as tech-only. Anthony picked them anyway, so `moments.mjs check` will flag them.
+**Look**
+- Colors: navy `#112D4E`, blue `#3F72AF`, pale `#DBE2EF`, white `#F9F7F7`. Blue is text only on white (4.6:1). On navy the accent is pale, and blue is a fill: the hovered card, cursor, resume button and the marker behind "art director".
+- Grounds come from the classes `.g-dark` and `.g-light`, which set `--soft`, `--rule`, `--acc`, `--pill` and `--panel`. Use those tokens rather than fixed colors, so a section can switch ground. The About statement's dim color is the one exception, set per ground.
+- Type: Anybody at 60% width, weight 800, uppercase for headings (`.d`); Inter Tight for everything else. Both load from Google Fonts.
+- The hero headshot is tinted navy with `mix-blend-mode: luminosity` over a navy box. Work photos stay in full color.
 
-**Checks done:**
-- Quick browser checks at 1440 and 390: section heights, no sideways scroll, every tap target at least 44px tall.
-- Settled shots from the skill's `shoot.mjs`, including one with reduced motion.
-- The production build passes.
-- **Not done:** the full tasteskill gate on the new pages. Run it once at the end.
+**Interactions** (plain TypeScript in `Site.astro`, no React):
+- Lenis smooth scroll.
+- The nav takes the color of the screen under it.
+- The About statement lights up word by word as you scroll.
+- Stats count up when they come into view.
+- A cursor dot that grows into "View" over cards.
+- The giant Studies list shows a peek image on hover.
+- The resume button is magnetic.
+- The hero letters thin out near the cursor (variable font weight).
+- Looping videos play only while in view.
+- The Work section turns into a pinned sideways scroll at four or more projects. At three or fewer, the cards sit side by side.
 
----
+**Content** (Astro content collections, schema in `src/content.config.ts`)
+- `src/content/projects/<folder>/index.md` plus images and videos. The `images:` list takes `image:` or `video:` entries (`poster`, `ratio`, `loop`, `wide`, `title`, `caption`).
+- `src/content/studies/<folder>/index.md`: a group with `items:`.
+- Folders starting with `_` are templates and never show.
+- The project grid packs rows to about a 2.6:1 strip, so every piece keeps its shape. `wide: true` gives a piece its own row.
+- Videos go through `import.meta.glob` with `?url`. Keep each under Cloudflare's 25 MiB file limit; the largest now is 5 MB.
 
-## 2. Decisions this session
+**Copy that should match his resume** (`public/resume.pdf`): the About statement and the skill pills. If the resume changes, change these too. The pills list is `skills` near the top of `index.astro`.
 
-- **A gray wireframe came first, then styling.** He called it "drastically better" and "much cleaner". Structure got approved before any color.
-- **The PDF's blues over his red.** His call, over my note that the four blues are a common ready-made palette.
-- **Neue Haas Grotesk over Helvetica.** Inter Tight stays as the free stand-in until he licenses it.
-- **The quieter pass.** He ran `/impeccable quieter`, and the result was committed.
-- **The contact screen.** The email set huge and cropped read as "cut off". It's now "Let's talk" set big, with the email readable underneath.
-- **Motion.** He asked for React Bits plus scroll animations and wanted preview links before anything shipped.
-  - **React Bits shortlisted but not picked:** Scroll Mask ("type" mode), Loupe Image and Hover Preview. React is not installed.
-  - **Picked from the taste skill's gallery:** giant type, picture develops, line carries the colour, and iris opens.
-- **The home page studies grid was cut** for the giant type. It can come back as a second screen under the type if he misses it.
+**Preview servers** (`.claude/launch.json`)
+- `wireframe`: the dev server on port 4322, with `--ignore-lock` because another session's server often holds 4321. The name is left over from the wireframe stage.
+- `built`: serves the production build on 4323, after `npx astro build`.
+- When Anthony runs `npx astro dev` himself while 4322 is taken, his copy lands on 4323.
 
-## 3. What Anthony liked and didn't
-
-**Liked:**
-- The PDF as the source of the look.
-- Gray structure first.
-- Plain critique.
-- Clear multiple-choice questions with a recommended pick.
-- Approving motion from links before anything is built.
-- Plain explanations of `git push` output. He runs `git push` himself.
-
-**Didn't like (this session):** the cropped email. From earlier sessions, still true:
-- glow, blur or tilt
-- stock textures
-- long silent checks
-- deploy or domain talk before he says the site is done
-
----
+**Share image:** `public/share.jpg` is a 1200×628 headless Chrome shot of the hero, taken from the built site so the dev toolbar doesn't show. Re-shoot it when the hero changes:
+1. Run `npx astro build`.
+2. Start `built`.
+3. Shoot it: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,628 --virtual-time-budget=6000 --screenshot=share.png http://localhost:4323/`
+4. Turn it into a JPG: `sips -s format jpeg -s formatOptions 85 share.png --out public/share.jpg`
 
 ## 4. Open items
 
-**Work to do:**
-1. Commit the work listed in section 1.
-2. Move `/work`, `/credits` and 404 onto `Wire.astro`. After that, check whether `Kit.astro` and the old kit files in `public/assets/` (`system.css`, `system.js`, `ui/`, `layout/`, `motion/`, `moments/pinned-chapters/`) are still used, and remove whatever isn't.
-3. **Resume screen:** half empty on desktop. Add a Skills column, or fold it into the about hero.
-4. **Lumina:** done Nov 30. It's no longer its own project. The map is a full-width screen inside Design Studies ("Lumina transit map"), and the home page Lumina screen is gone.
-5. **The Jeep in the giant type** reads subtle because the photo is dark. The tiger would show through more clearly if he wants it bolder.
-6. **Docs:** `DESIGN.md` and `PRODUCT.md` still describe the old MuseoModerno, red and React Bits system. Run `/impeccable document`, or rewrite them.
-7. **Impeccable housekeeping:** it reported setup drift, which `/impeccable doctor` fixes, and an update to v4.11.1 (`npx impeccable update`). Neither has been run.
+**Work to do**
+1. **Design Studies.** When he says it's done:
+   - Turn `Project 3.pdf` (the vector Lumina map) into a sharp image.
+   - Offer the higher-res NBA infographic from git history (`src/content/studies/graphics/artboard.jpg` in commit `c9cd6a0`) in place of his 576px `Artboard 1.png`.
+2. **Case-study words for Vita Lenta.** His words, not mine. Then project years.
+3. **Process copy.** Mine, marked draft. He should rewrite it or cut the section.
+4. **The fourth stat.** It's still "Your number here".
+5. **Repetition.** "Creative Advertising at Michigan State, graduating May 2027, runs brand and social" appears in the hero blurb, the About statement and the paragraph under the street photo. Rewriting that paragraph is the fix. I flagged it; he hasn't decided.
+6. **Twisted Toons flavor names.** The lineup says Royal Peach and Lieut. Lemon, but the single cans say Peach Panic and Lemon Ace. He should pick one set.
+7. **A third project.** Crunchy's is the quickest. Its folder is ready with `hide: true`.
+8. **An about page in the new style**, if he wants one. The old "I am…" list and hobbies are still in `src/data/site.ts`.
+9. **Stale docs.** `DESIGN.md` and `PRODUCT.md` still describe an old system (MuseoModerno, red, Toonz). `.impeccable/config.json` still has a gradient-text exception for a deleted file.
+10. **One full check** of the finished pages, such as `/impeccable audit`. Only quick browser checks have run so far.
+11. **Small things:**
+    - Self-host the two fonts.
+    - Overscrolling past the white contact on the home page shows navy, because `html` is navy.
+    - The studies pages run white, white, then a navy contact.
 
-**Waiting on Anthony:**
-- A photo of him DJing at Harper's, for the music screen.
-- Whether "ANTWEK" on the Midnight Manor flyer is his DJ name. If it is, it goes in the copy.
-- A Design Studies cover.
-- More Lumina images.
-- Project years, plus a few lines per project (brief, idea, decisions) to turn the project pages into short case studies.
-- Whether to license Neue Haas or keep Inter Tight. Either way, self-host the font later.
+**Waiting on Anthony:** the Vita Lenta words, project years, the flavor names, the rest of Design Studies, the fourth stat, and whether to keep the Process section.
 
-**Small things to know:**
-- `.claude/launch.json` has a second preview, `moments` on port 4400. It serves the taste skill's demo gallery (`/moments/gallery.html`) for browsing only and doesn't affect the site.
-- Two design-hook exceptions are saved in `.impeccable/config.json`: Inter Tight as an intended font, and "gradient text" in `giant-type-pass/moment.css`. That one is a false alarm: the "gradient" is a flat tint over a photo.
+## 5. Working with Anthony
 
----
+**Likes**
+- Multiple-choice questions with a recommended pick.
+- Preview links, and versions to flip between before he picks.
+- Honest critique.
+- Plain explanations of terminal output.
+- A commit after each approved step.
+- He usually runs `git push` himself. Today he asked me to push.
 
-## 5. What worked and what didn't
+**Doesn't like**
+- Glow, blur, tilt and stock textures.
+- Long silent checks. Give quick updates instead.
+- Deploy or domain talk he didn't start. Today he asked for the push himself, so it was fine to report on Cloudflare. Still don't raise the domain move unprompted.
 
-**Worked:**
-- Up-front questions (four at once) before building.
-- A gray wireframe before styling.
-- Pulling real content and the PDF's own photo instead of placeholders.
-- Measuring in the browser with JS (section heights, overflow, tap targets) at 1440 and 390, instead of rerunning slow checks.
-- The skill's `shoot.mjs` (headless Chrome) for motion end states and reduced motion.
-- Preview links for approval: React Bits docs and GIFs, plus the local moment demos.
+**How he gives feedback:** he clicks an element in the browser pane and says what's wrong in a few words ("these are not even heights", "this should match the paragraph off my resume"). Fix that thing, check it at 1440, about 1000, 768 and phone widths, and say what changed.
 
-**Didn't, and how to avoid it:**
-- **The browser pane was hidden**, so the page ran as a background page. Animations and timers slowed down, and screenshots caught the hero entrance halfway. Use `shoot.mjs` or `impeccable shot` for anything timed, or ask him to show the pane.
-- **The bleed bug.** `100%` inside a custom property resolves against the box where it's used. `margin-right: calc((var(--edge) - 100vw) / 2)` gave a 1011px image frame. The fix is `--bleed`, built from `vw` only.
-- **Buttons shrinking on phones.** `flex: 1 1 100%` on buttons in a column made them 18px tall there. Use `width: 100%` instead.
-- **Find-and-replace edits failing.** They hit duplicate matches where the phone rules repeat the desktop ones. Anchor with more context.
-- **Reading the PDF.** There's no poppler. Pages were rendered with a Swift PDFKit script, and the embedded images came out with `pypdf`.
+## 6. What worked and what didn't
 
----
+**Worked**
+- Questions up front, then a gray wireframe, then color.
+- Measuring with JavaScript in the browser pane (row widths, overlaps, line counts, grounds in order) at several widths, instead of eyeballing.
+- Headless Chrome for crisp screenshots at exact sizes.
 
-## 6. Asking for changes (unchanged, still useful)
+**Didn't, and how to avoid it**
+- **Another session's dev server on 4321 served stale content.** Run your own on 4322 with `--ignore-lock`.
+- **The browser pane closes or hides between turns.** Reopen it with `preview_start` and a `url`. After switching to the mobile preset, reload the page; once the layout came out at the wrong width.
+- **zsh globs.** Quote patterns (`--include='*.astro'`) and paths with brackets (`'src/pages/work/[slug].astro'`). An unquoted glob that matches nothing aborts the whole command chain.
+- **`git rm` then `git mv` into the same folder fails**, because the folder is gone. Run `mkdir -p` first.
+- **Anthony edits and deletes files himself mid-session.** Check `git status` before moving or deleting anything, and ask about files you didn't make.
+- **CSS gotchas from today:**
+  - An inline background on tightly leaded text paints the font's full height and covers the line above. Use `inline-block`.
+  - Grid `1fr` columns with `nowrap` text come out unequal. Use `minmax(0, 1fr)`.
+  - Stretching flex items to fill rows blows up a short last row. Equal grid cells look better.
+
+## 7. Asking for changes (template)
 
 ```
 Goal: what this change is for, in one line
@@ -185,13 +172,11 @@ Done when: how you'll judge it
 Ask first: yes/no, how many questions max
 ```
 
-Feedback that works: keep / change / kill lists, pointing at one thing, and "lock", "try" and "compare". Commit after each approved step.
+## 8. Next steps
 
-## 7. Next steps
-
-1. Commit, then push.
-2. Move `/work`, `/credits` and 404 to the new look.
-3. Add his photos and notes, then turn the project pages into short case studies.
-4. Fix the resume screen.
-5. Update `DESIGN.md` and `PRODUCT.md`.
-6. Run one full check (the tasteskill gate) once every page is on the new look.
+1. Fill in the Vita Lenta words and the fourth stat, and decide on Process.
+2. Finish Design Studies, then wire in its new pieces.
+3. Add Crunchy's as the third project.
+4. Rewrite `DESIGN.md` and `PRODUCT.md` for this design.
+5. Run one full check of the finished pages.
+6. When he says the site is done: point the domain here (see CLAUDE.md), then cancel Cargo.

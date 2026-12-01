@@ -42,7 +42,7 @@ const n = String(cards.length).padStart(2, '0');
 const few = cards.length <= 3;
 const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
 ---
-<Site title="Anthony Wekwert: brand designer and art director" description="Anthony Wekwert is a brand designer and art director finishing a BA in Creative Advertising at Michigan State in May 2027." ground="dark" contactNo="06">
+<Site title="Anthony Wekwert: brand designer and art director" description="Anthony Wekwert is a brand designer and art director finishing a BA in Creative Advertising at Michigan State in May 2027." ground="dark" contactNo="06" contactGround="light">
 
   <!-- Hero: the headshot fills the screen; the surname sits low over the plain gray on the left -->
   <section class="hero g-dark" data-ground="dark" aria-labelledby="hero-h">
@@ -61,7 +61,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   </section>
 
   <!-- 01 Work: the screen holds still while the cards slide left (once there are four or more) -->
-  <section id="work" class={`work g-light${few ? ' work--few' : ''}`} data-ground="light" aria-labelledby="work-h">
+  <section id="work" class={`work g-dark${few ? ' work--few' : ''}`} data-ground="dark" aria-labelledby="work-h">
     <div class="work__pin">
       <div class="wrap work__head">
         <div>
@@ -91,7 +91,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   </section>
 
   <!-- 02 Studies: the groups as giant names; each opens a page with every piece -->
-  <section id="studies" class="studies g-dark pad" data-ground="dark" aria-labelledby="studies-h">
+  <section id="studies" class="studies g-light pad" data-ground="light" aria-labelledby="studies-h">
     <div class="wrap">
       <p class="label"><i></i><span>02</span> Studies and side work</p>
       <h2 id="studies-h" class="vh">Studies and side work</h2>
@@ -109,7 +109,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   </section>
 
   <!-- 03 About -->
-  <section id="about" class="about g-light pad" data-ground="light" aria-labelledby="about-h">
+  <section id="about" class="about g-dark pad" data-ground="dark" aria-labelledby="about-h">
     <div class="wrap">
       <p class="label"><i></i><span>03</span> About</p>
       <h2 id="about-h" class="vh">About</h2>
@@ -136,7 +136,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   </section>
 
   <!-- 04 Experience -->
-  <section id="experience" class="xp g-dark pad" data-ground="dark" aria-labelledby="xp-h">
+  <section id="experience" class="xp g-light pad" data-ground="light" aria-labelledby="xp-h">
     <div class="wrap">
       <p class="label"><i></i><span>04</span> Experience</p>
       <h2 id="xp-h" class="vh">Experience</h2>
@@ -153,7 +153,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   </section>
 
   <!-- 05 Process -->
-  <section id="process" class="process g-light pad" data-ground="light" aria-labelledby="process-h">
+  <section id="process" class="process g-dark pad" data-ground="dark" aria-labelledby="process-h">
     <div class="wrap">
       <p class="label"><i></i><span>05</span> How I work</p>
       <h2 id="process-h" class="vh">How I work</h2>
@@ -205,8 +205,10 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
 
   /* About */
   .statement { font-size: clamp(32px, 3.6vw, 56px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 400; max-width: 28ch; }
-  .statement .w { color: #BCC6D6; transition: color .35s var(--ease); }
-  .statement .w.on { color: var(--navy); }
+  /* Words not reached yet are dim; reached words take the section's text color (navy on white, white on navy) */
+  .statement .w { color: var(--dim-w, #BCC6D6); transition: color .35s var(--ease); }
+  .statement .w.on { color: inherit; }
+  .g-dark .statement { --dim-w: #3E5A7E; }
   .about__grid { margin-top: 96px; display: grid; grid-template-columns: 4fr 4fr 4fr; grid-template-rows: auto 1fr; gap: 32px; }
   .about__photo { grid-row: 1 / 3; aspect-ratio: 4 / 5; overflow: hidden; background: var(--block); }
   .about__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 70%; }

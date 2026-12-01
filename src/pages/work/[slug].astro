@@ -81,8 +81,9 @@ if (shots.length) kinds.push('work');
 const no = (k: Kind) => String(kinds.indexOf(k) + 1).padStart(2, '0');
 const ground = (k: Kind): 'light' | 'dark' => (kinds.indexOf(k) % 2 === 0 ? 'light' : 'dark');
 const nextGround: 'light' | 'dark' = kinds.length % 2 === 0 ? 'light' : 'dark';
+const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark';
 ---
-<Site title={`${d.title} by Anthony Wekwert`} description={d.summary} ground="dark">
+<Site title={`${d.title} by Anthony Wekwert`} description={d.summary} ground="dark" contactGround={contactGround}>
 
   <!-- Hero -->
   <section class="ph g-dark" data-ground="dark" aria-labelledby="ph-h">

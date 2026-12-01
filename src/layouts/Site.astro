@@ -14,8 +14,10 @@ interface Props {
   ground?: 'dark' | 'light';
   // Where the contact screen sits in the page's numbering ("06"); empty hides the number.
   contactNo?: string;
+  // Ground of the contact screen: the opposite of the section above it, so the page keeps alternating.
+  contactGround?: 'dark' | 'light';
 }
-const { title, description = '', ground = 'dark', contactNo = '' } = Astro.props;
+const { title, description = '', ground = 'dark', contactNo = '', contactGround = 'dark' } = Astro.props;
 const home = '/';
 ---
 <!doctype html>
@@ -56,7 +58,7 @@ const home = '/';
 
   <main id="main"><slot /></main>
 
-  <footer id="contact" class="contact g-dark pad" data-ground="dark" aria-labelledby="ct-h">
+  <footer id="contact" class={`contact g-${contactGround} pad`} data-ground={contactGround} aria-labelledby="ct-h">
     <div class="wrap">
       <p class="label"><i></i>{contactNo && <span>{contactNo}</span>} Contact</p>
       <h2 id="ct-h" class="contact__big d">Let's<br />talk</h2>
@@ -340,6 +342,7 @@ const home = '/';
   .contact__mail { font-size: clamp(20px, 2vw, 28px); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; justify-self: start; }
   .contact__cv { justify-self: end; width: 148px; height: 148px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: var(--blue); color: var(--white); text-decoration: none; font-size: 15px; font-weight: 500; line-height: 1.25; transition: transform .35s var(--ease), background-color .25s var(--ease), color .25s var(--ease); }
   .contact__cv:hover { background: var(--white); color: var(--navy); }
+  .g-light .contact__cv:hover { background: var(--navy); color: var(--white); }
   .contact__foot { margin-top: 96px; padding-top: 20px; border-top: 1px solid var(--rule); display: flex; gap: 28px; }
   .contact__foot span { margin-left: auto; }
 
