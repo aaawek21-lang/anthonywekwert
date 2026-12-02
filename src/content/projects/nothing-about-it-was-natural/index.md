@@ -3,7 +3,6 @@
 #
 # Still to do:
 # - Swap in the fixed cleats (same file name: freak-of-nature.jpg).
-# - Add the billboard mockup as the first image (wide: true).
 # - Swap the cover for a tight crop (tape or calendar) and name it cover.jpg.
 
 title: Nothing About It Was Natural
@@ -36,6 +35,11 @@ approach:
       body: "Nike helped build this myth. Here, Nike takes it apart, while still profiting from it. The campaign doesn't hide that tension. It sits right in it."
 
 images:
+  - image: ./billboard-mockup.jpg
+    alt: "The \"natural athlete.\" billboard up on a pole above city buildings against a blue sky"
+    title: "\"natural athlete.\" in place"
+    caption: Billboard, in context.
+    wide: true
   - image: ./billboard.jpg
     alt: "Billboard reading \"natural athlete.\" next to a notebook full of hand-drawn football plays and a pencil"
     title: "\"natural athlete.\""
