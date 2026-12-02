@@ -1,22 +1,16 @@
 ---
-# Hidden until the cleaned-up ads and mockups are in. Change hide to false to show it.
-#
-# Still to do:
-# - Swap in the fixed cleats (same file name: freak-of-nature.jpg).
-# - Swap the cover for a tight crop (tape or calendar) and name it cover.jpg.
-
 title: Nothing About It Was Natural
 line: Nike spec campaign against the "natural athlete" myth
 summary: "The words people use, next to the work they leave out."
 order: 0
-hide: true
+hide: false
 role: Concept, art direction, design
 madeAt: Michigan State University, ADV 475
 tools: Higgsfield, Photoshop
 year: '2026'
 tags: [Campaign, Out of home, Print, Spec]
-cover: ./raw-talent.jpg
-coverAlt: Four rolls of athletic tape, each smaller than the last, ending in an empty core and torn scraps
+cover: ./cover.jpg
+coverAlt: "\"natural athlete.\" above a row of athletic tape rolls, each smaller than the last, ending in an empty core and torn scraps"
 
 brief:
   headline: The stereotype hides inside a compliment.
