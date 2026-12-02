@@ -21,6 +21,10 @@ items:
     title: Fall 26 Rush
     note: Alpha Sigma Phi recruitment flyer
     alt: Alpha Sigma Phi rush flyer, a green Porsche with golf bags on a fairway under oversized Greek letters
+  - image: ./asp-logo.jpg
+    title: Alpha Sigma Phi
+    note: Chapter logo
+    alt: Alpha Sigma Phi MSU phoenix logo
   - image: ./nba-infographic.jpg
     title: The Global Takeover
     note: NBA infographic
