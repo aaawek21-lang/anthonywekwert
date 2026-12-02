@@ -1,7 +1,7 @@
 ---
 title: Twisted Toons
 line: Spec hard seltzer brand packaging
-summary: What happens when a hard seltzer gets sucked into a 1940s cartoon?
+summary: Can designs for a hard seltzer line, drawn in the style of 1940s cartoons.
 order: 2
 role: Packaging
 madeAt: Michigan State University

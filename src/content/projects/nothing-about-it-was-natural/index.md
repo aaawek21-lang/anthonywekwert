@@ -1,7 +1,7 @@
 ---
 title: Nothing About It Was Natural
 line: Nike spec campaign against the "natural athlete" myth
-summary: "The words people use, next to the work they leave out."
+summary: "Four ads that pair the praise people give Black athletes with the work that praise leaves out."
 order: 0
 hide: false
 role: Concept, art direction, design
@@ -13,20 +13,20 @@ cover: ./cover.jpg
 coverAlt: "\"natural athlete.\" above a row of athletic tape rolls, each smaller than the last, ending in an empty core and torn scraps"
 
 brief:
-  headline: The stereotype hides inside a compliment.
-  body: "For decades, sports ads have called Black athletes \"natural.\" It sounds like praise, but it gives the credit to their bodies and leaves out the work."
+  headline: Calling an athlete "natural" erases the work.
+  body: "For decades, sports ads have called Black athletes \"natural.\" It sounds like praise, but it credits their bodies and ignores their training."
 overview:
-  headline: Nothing about it was natural.
-  body: "In 1985, Nike's \"Jordan Flight\" ad showed Michael Jordan dunking in slow motion over the sound of jet engines. It helped sell the idea of the \"natural\" Black athlete: success that comes from the body, not the work. This campaign answers that ad. It takes the words people still use and puts them next to what they leave out."
+  headline: A response to Nike's 1985 "Jordan Flight" ad.
+  body: "\"Jordan Flight\" showed Michael Jordan dunking in slow motion over the sound of jet engines. Ads like it helped spread the idea of the \"natural\" Black athlete, whose success comes from the body instead of the work. This campaign pairs the words people still use with the work those words leave out."
 approach:
-  headline: No bodies, no highlights. Just the worn-out evidence.
+  headline: Show the work, not the athlete.
   steps:
     - title: The words
-      body: Each ad opens with a word people use as praise, set in quotes so it reads like something someone said.
+      body: Each ad leads with a word people use as praise. It sits in quotes so it reads like something someone said.
     - title: The proof
-      body: "A worn object answers it: a marked-up playbook, a crossed-off calendar, beat-up cleats, used tape."
+      body: "A worn object answers it: a marked-up playbook, a crossed-off calendar, worn cleats, used tape."
     - title: The tension
-      body: "Nike helped build this myth. Here, Nike takes it apart, while still profiting from it. The campaign doesn't hide that tension. It sits right in it."
+      body: "Nike helped build this myth and still profits from it. Having Nike take it apart is the point, and the campaign is open about that."
 
 images:
   - image: ./billboard-mockup.jpg

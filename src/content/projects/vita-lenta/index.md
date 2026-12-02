@@ -1,7 +1,7 @@
 ---
 title: Vita Lenta
 line: Spec beach brand concept
-summary: A rebellious return to the slow life. Because the most elegant statement is silence.
+summary: A brand identity for a beach lifestyle brand about slowing down, with packaging, merch and a brand film.
 order: 1
 role: Brand identity
 madeAt: Michigan State University
