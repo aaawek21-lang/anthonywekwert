@@ -17,16 +17,16 @@ brief:
   body: "For decades, sports ads have called Black athletes \"natural.\" It sounds like praise, but it credits their bodies and ignores their training."
 overview:
   headline: A response to Nike's 1985 "Jordan Flight" ad.
-  body: "\"Jordan Flight\" showed Michael Jordan dunking in slow motion over the sound of jet engines. Ads like it helped spread the idea of the \"natural\" Black athlete, whose success comes from the body instead of the work. This campaign pairs the words people still use with the work those words leave out."
+  body: "\"Jordan Flight\" showed Michael Jordan dunking in slow motion over the sound of jet engines. Ads like it helped spread the idea of the \"natural\" Black athlete, whose success comes from the body instead of the work. This campaign takes four of those words and shows the work each one ignores."
 approach:
-  headline: Show the work, not the athlete.
+  headline: Worn objects stand in for the athlete.
   steps:
     - title: The words
       body: Each ad leads with a word people use as praise. It sits in quotes so it reads like something someone said.
     - title: The proof
       body: "A worn object answers it: a marked-up playbook, a crossed-off calendar, worn cleats, used tape."
     - title: The tension
-      body: "Nike helped build this myth and still profits from it. Having Nike take it apart is the point, and the campaign is open about that."
+      body: "Nike helped build this myth and still profits from it. In this campaign, Nike takes the myth apart and owns that history."
 
 images:
   - image: ./billboard-mockup.jpg
