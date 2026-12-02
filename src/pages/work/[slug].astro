@@ -236,8 +236,8 @@ const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark'
   .wgrid { margin-top: 28px; display: flex; flex-direction: column; gap: 56px; }
   .wrow { display: flex; gap: 24px; align-items: flex-start; }
   .wpiece { margin: 0; flex: var(--ar) 1 0; min-width: 0; }
-  .wpiece__media { aspect-ratio: var(--ar); background: var(--panel); }
-  .wpiece__media img, .wpiece__media video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .wpiece__media { aspect-ratio: var(--ar); background: var(--panel); border-radius: var(--r); overflow: hidden; }
+  .wpiece__media img, .wpiece__media video { border-radius: var(--r); display: block; width: 100%; height: 100%; object-fit: contain; }
   /* A lone landscape piece runs the full width. A lone portrait one stops at about one screen tall,
      left-aligned on the page edge. */
   .wrow--1 .wpiece { flex: none; width: 100%; }
@@ -252,11 +252,11 @@ const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark'
   .cs--work:has(.wstack) { padding-bottom: 0; }
   .wstack { margin-top: 32px; color: inherit; }
   .wstack .scroll-stack-pin { padding: 0 var(--gutter); }
-  /* Pale blue cards, so they stand off the navy: navy type, blue numbers, slightly darker rules */
-  .wcard { margin: 0; height: 100%; display: flex; flex-direction: column; background: var(--pale); color: var(--navy); --soft: #4A5D73; --rule: #C3CEE0; --acc: var(--blue); }
+  /* Blue cards (the hero marker's blue), so they stand off the navy: white type (4.6:1), lighter blue rules */
+  .wcard { margin: 0; height: 100%; display: flex; flex-direction: column; background: var(--blue); color: var(--white); --soft: var(--white); --rule: #6B93C4; --acc: var(--white); border-radius: var(--r); overflow: hidden; }
   /* The piece fills the space above the caption and is scaled to fit inside it, whole */
   .wcard__media { flex: 1; min-height: 0; position: relative; }
-  .wcard__media img, .wcard__media video { position: absolute; inset: 24px; width: calc(100% - 48px); height: calc(100% - 48px); object-fit: contain; }
+  .wcard__media img, .wcard__media video { position: absolute; inset: 24px; width: calc(100% - 48px); height: calc(100% - 48px); object-fit: contain; border-radius: var(--r-sm); }
   .wcard__cap { display: flex; align-items: baseline; gap: 20px; padding: 16px 24px 20px; border-top: 1px solid var(--rule); font-size: 15px; }
   .wcard__cap b { font-weight: 500; }
   .wcard__cap .t-small { margin-left: auto; }

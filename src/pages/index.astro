@@ -181,7 +181,7 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   /* Dim but still readable (3:1 on navy) before the words light up */
   .g-dark .statement { --dim-w: #627C9E; }
   .about__grid { margin-top: 96px; display: grid; grid-template-columns: 4fr 4fr 4fr; grid-template-rows: auto 1fr; gap: 32px; }
-  .about__photo { grid-row: 1 / 3; aspect-ratio: 4 / 5; overflow: hidden; background: var(--block); }
+  .about__photo { grid-row: 1 / 3; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r); background: var(--block); }
   .about__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 70%; }
   .about__grid .pills { grid-column: 2 / 4; align-self: end; }
   /* Equal cells: the eight skills as 4 across and 2 down (2 across on narrow screens), every pill the same width */
@@ -203,11 +203,11 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   .work__rail { padding-left: var(--gutter); }
   .work__track { display: flex; gap: 24px; width: max-content; padding-right: var(--gutter); will-change: transform; }
   .card { width: clamp(300px, 28vw, 420px); }
-  .card__in { display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 20px; background: var(--panel); text-decoration: none; transition: background-color .35s var(--ease), color .35s var(--ease); }
+  .card__in { display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 20px; border-radius: var(--r); background: var(--panel); text-decoration: none; transition: background-color .35s var(--ease), color .35s var(--ease); }
   /* Hovered card floods blue. Everything on it goes white (4.6:1); pills go a shade darker than the card. */
   .card__in:hover { background: var(--blue); color: var(--white); --soft: var(--white); --pill: #2D5A92; }
   .card__top { display: flex; justify-content: space-between; }
-  .card__img { aspect-ratio: 4 / 3; background: var(--block-dark); display: grid; place-items: center; overflow: hidden; }
+  .card__img { aspect-ratio: 4 / 3; background: var(--block-dark); display: grid; place-items: center; overflow: hidden; border-radius: var(--r-sm); }
   .card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
   .card__in:hover .card__img img { transform: scale(1.03); }
   /* Room for two lines on every title, so each card's title, line and tags start at the same height */
