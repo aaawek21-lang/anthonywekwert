@@ -292,6 +292,8 @@ const home = '/';
 
   /* The condensed display face: caps, tight, heavy */
   .d { font-family: var(--disp); font-stretch: var(--disp-stretch); font-weight: var(--disp-weight); text-transform: uppercase; letter-spacing: var(--disp-track); line-height: .88; }
+  /* No one-word last lines in running text */
+  p { text-wrap: pretty; }
   .t-lead { font-size: 20px; line-height: 1.45; max-width: 36ch; }
   .t-body { font-size: 16px; line-height: 1.6; color: var(--soft); max-width: 44ch; }
   .t-small { font-size: 13px; line-height: 1.5; color: var(--soft); }
@@ -330,10 +332,11 @@ const home = '/';
   .peek.on { opacity: 1; }
 
   /* Numbered cards (process on home, approach on project pages) */
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  .step { display: flex; flex-direction: column; gap: 20px; padding: 28px; background: var(--panel); min-height: 440px; }
-  .step__n { font-size: clamp(64px, 6vw, 96px); color: var(--acc); }
-  .step__h { font-size: clamp(36px, 3vw, 48px); margin-top: auto; }
+  /* Steps share rows (subgrid), so every title sits on the same line however long the text under it runs */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: minmax(240px, 1fr) auto auto; column-gap: 24px; }
+  .step { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 20px; padding: 28px; background: var(--panel); }
+  .step__n { font-size: clamp(64px, 6vw, 96px); color: var(--acc); align-self: start; }
+  .step__h { font-size: clamp(36px, 3vw, 48px); align-self: end; }
   .step .t-small { padding-top: 16px; border-top: 1px solid var(--rule); }
 
   /* Contact */
@@ -363,7 +366,8 @@ const home = '/';
     .nav__links { display: none; }
     .nav__mark { display: inline-block; padding: 11px 0; }
     .steps, .contact__row { grid-template-columns: 1fr; }
-    .step { min-height: 0; }
+    .steps { grid-template-rows: none; row-gap: 24px; }
+    .step { grid-row: auto; display: flex; flex-direction: column; }
     .list__name { font-size: 15vw; }
     .list__note { display: none; }
     .back { display: inline-block; padding: 12px 0; }
