@@ -252,7 +252,8 @@ const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark'
   .cs--work:has(.wstack) { padding-bottom: 0; }
   .wstack { margin-top: 32px; color: inherit; }
   .wstack .scroll-stack-pin { padding: 0 var(--gutter); }
-  .wcard { margin: 0; height: 100%; display: flex; flex-direction: column; background: var(--panel); }
+  /* White cards on either ground: navy type, blue numbers, light rules */
+  .wcard { margin: 0; height: 100%; display: flex; flex-direction: column; background: var(--white); color: var(--navy); --soft: #4A5D73; --rule: #D9DEE6; --acc: var(--blue); }
   /* The piece fills the space above the caption and is scaled to fit inside it, whole */
   .wcard__media { flex: 1; min-height: 0; position: relative; }
   .wcard__media img, .wcard__media video { position: absolute; inset: 24px; width: calc(100% - 48px); height: calc(100% - 48px); object-fit: contain; }
@@ -279,6 +280,7 @@ const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark'
     .wpiece, .wrow--1 .wpiece, .wrow--tall .wpiece { flex: none; width: 100%; }
     /* Phones: no stacking. The stack's inline sizes and motion are overridden, so the cards
        run down the page one after another, each card as tall as its piece. */
+    .cs--work:has(.wstack) { padding-bottom: 80px; }
     .wstack { height: auto !important; }
     .wstack .scroll-stack-pin { position: static; height: auto; overflow: visible; display: block; }
     .wstack .scroll-stack-frame { height: auto !important; display: flex; flex-direction: column; gap: 24px; }
