@@ -35,9 +35,9 @@ export const about = {
     {
       heading: 'Experience',
       items: [
-        { name: 'Alpha Sigma Phi, MSU', detail: 'Brand and social media director', when: '2025 – now' },
+        { name: 'Creative East, One10 Marketing, MVP Collaborative', detail: 'Freelance graphic designer and assistant motion designer', when: 'Mar 2026 – now' },
         { name: 'Get Up Creative', detail: 'Graphic design and production assistant', when: 'Summer 2026' },
-        { name: "Harper's Brew and Pub", detail: 'DJ and events specialist', when: '2024 – now' },
+        { name: "Harper's Brew and Pub / Fieldhouse", detail: 'DJ and events specialist', when: 'Aug 2024 – now' },
       ],
     },
     {
