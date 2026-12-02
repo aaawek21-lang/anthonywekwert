@@ -1,6 +1,6 @@
 ---
 name: Anthony Wekwert
-description: Portfolio for a brand designer. Four blues, two typefaces, flat navy and white screens, heavy condensed caps cropped by the frame.
+description: Portfolio for a brand designer. Four blues, two typefaces, flat navy and white screens, heavy condensed caps.
 colors:
   navy: "#112D4E"
   blue: "#3F72AF"
@@ -66,7 +66,7 @@ components:
 
 A portfolio for creative directors and recruiters who give it seconds. The work shows fast, the type does the rest. Screens alternate flat navy and flat white. No gradients, textures, shadows or glows.
 
-The signature move is the same one as his LinkedIn banner: **the type is too big for its frame on purpose.** The hero surname, "Not here" on the 404 and "Let's talk" in the contact close are all set so the edge of the screen cuts them.
+Display type runs very big, but whole: the hero surname, "Not here" on the 404 and "Let's talk" in the contact close fit inside the frame. He chose on Dec 2 not to crop them.
 
 ## Colors
 
@@ -88,7 +88,7 @@ Each ground sets its own secondary tones (`--soft`, `--rule`, `--pill`, `--panel
 - **Display:** Anybody at 60% width, weight 800, uppercase, line height .88. Headings, numbers, the name, dates.
 - **Everything else:** Inter Tight 300–600.
 
-The display face scales big: card titles 40–56px, section titles 64–128px, list names up to 200px, the contact close at 33vw. Running text uses `text-wrap: pretty` so paragraphs don't end on one word.
+The display face scales big: card titles 40–56px, section titles 64–128px, list names up to 200px, the contact close up to 320px. Running text uses `text-wrap: pretty` so paragraphs don't end on one word.
 
 ## Layout
 
@@ -113,7 +113,7 @@ Lenis smooth scroll. The about statement lights up word by word. On desktop with
 ## Do's and Don'ts
 
 ### Do
-- Crop big type with the frame edge.
+- Set display type big, but keep it whole.
 - Keep the work first and large.
 - Keep copy plain and matched to the resume.
 

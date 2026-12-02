@@ -61,7 +61,7 @@ const home = '/';
   <footer id="contact" class={`contact g-${contactGround} pad`} data-ground={contactGround} aria-labelledby="ct-h">
     <div class="wrap">
       <p class="label"><i></i>{contactNo && <span>{contactNo}</span>} Contact</p>
-      <h2 id="ct-h" class="contact__big d">Let's talk</h2>
+      <h2 id="ct-h" class="contact__big d">Let's<br />talk</h2>
       <div class="contact__row">
         <p class="t-body">I'm looking for full-time design and art direction roles starting May 2027.</p>
         <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a>
@@ -341,9 +341,7 @@ const home = '/';
   .step .t-small { padding-top: 16px; border-top: 1px solid var(--rule); }
 
   /* Contact */
-  /* Too big for the frame on purpose, like the LinkedIn banner: one line, cut by the right edge */
-  .contact { overflow-x: clip; }
-  .contact__big { font-size: 33vw; line-height: .8; white-space: nowrap; margin-left: -.03em; }
+  .contact__big { font-size: clamp(120px, 20vw, 320px); line-height: .82; }
   .contact__row { margin-top: 56px; display: grid; grid-template-columns: 4fr 5fr 3fr; gap: 32px; align-items: center; }
   .contact__mail { font-size: clamp(20px, 2vw, 28px); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; justify-self: start; }
   .contact__cv { justify-self: end; width: 148px; height: 148px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: var(--blue); color: var(--white); text-decoration: none; font-size: 15px; font-weight: 500; line-height: 1.25; transition: transform .35s var(--ease), background-color .25s var(--ease), color .25s var(--ease); }
