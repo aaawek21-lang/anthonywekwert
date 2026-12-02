@@ -209,8 +209,11 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
   .card__img { aspect-ratio: 4 / 3; background: var(--block-dark); display: grid; place-items: center; overflow: hidden; }
   .card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
   .card__in:hover .card__img img { transform: scale(1.03); }
-  .card__title { font-size: clamp(40px, 3.6vw, 56px); margin-top: 8px; }
+  /* Room for two lines on every title, so each card's title, line and tags start at the same height */
+  .card__title { font-size: clamp(40px, 3.6vw, 56px); margin-top: 8px; min-height: calc(2em * .88); }
   .card__line { font-size: 15px; line-height: 1.5; color: var(--soft); min-height: 4.5em; }
+  /* Tags sit on the card's bottom edge, so they line up across cards whatever the title length */
+  .card__in .pills { margin-top: auto; }
   /* Few projects: no pin, no slide; the cards split the width */
   .work--few .work__pin { position: static; height: auto; padding: 140px 0 120px; justify-content: flex-start; }
   .work--few .work__rail { padding: 0 var(--gutter); }
@@ -242,5 +245,6 @@ const pieces = (k: number) => `${k} ${k === 1 ? 'piece' : 'pieces'}`;
     .work--few .work__rail { padding: 0 20px; overflow: visible; }
     .work--few .work__track { flex-direction: column; }
     .work--few .card { width: auto; }
+    .work--few .card__title { min-height: 0; }
   }
 </style>
