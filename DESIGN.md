@@ -39,7 +39,8 @@ typography:
     fontSize: "13px"
     lineHeight: 1.5
 rounded:
-  none: "0"
+  card: "14px"
+  inner: "8px"
   pill: "999px"
 spacing:
   section-top: "140px"
@@ -50,7 +51,7 @@ components:
   card:
     backgroundColor: "{colors.navy-panel}"
     hoverBackground: "{colors.blue}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.card}"
   pill:
     backgroundColor: "{colors.navy-pill}"
     rounded: "{rounded.pill}"
@@ -95,7 +96,7 @@ The display face scales big: card titles 40–56px, section titles 64–128px, l
 - One content edge: `min(1320px, 100% - 96px)`, 20px gutters on phones.
 - Sections open with a label: blue square, display number, plain name ("■ 01 Selected work"). The numbers follow page order.
 - Asymmetric and left-weighted. Dense blocks against open space.
-- Project pages go title → facts → the work (full width rows) → overview, brief, approach. Wide pieces get a row each; the rest share even rows of up to three. Vita Lenta uses the Scroll Stack instead.
+- Project pages go title → facts → the work (full width rows) → overview, brief, approach. Wide pieces get a row each; the rest share even rows of up to three. Vita Lenta uses the Scroll Stack instead, with blue (#3F72AF) cards and white type.
 - Studies pages lead with one big piece, then rows that share a height, never cropped.
 
 ## Motion
@@ -104,6 +105,7 @@ Lenis smooth scroll. The about statement lights up word by word. On desktop with
 
 ## Components
 
+- **Corners:** photos, cards and panels round at 14px; images inside a card at 8px. He chose this on Dec 2.
 - **Card:** flat navy panel, image 4:3, title, one line, tags pinned to the bottom. Hover floods blue.
 - **Pills:** fully round, 13px (12px small).
 - **Giant list:** display names up to 200px with rules between; hover dims the others and shows a preview by the cursor.
