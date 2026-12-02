@@ -12,7 +12,8 @@ const me = await pic(street, [800, 1200, 1350]);
 // Headshot for the hero: landscape, Anthony on the right, plain gray on the left for the type.
 const head = await pic(heroShot, [800, 1200, 1600, 2000]);
 
-const projects = (await getCollection('projects', ({ data }) => !data.hide)).sort((a, b) => a.data.order - b.data.order);
+// Hidden projects still show in local preview (npm run dev), never on the live site.
+const projects = (await getCollection('projects', ({ data }) => import.meta.env.DEV || !data.hide)).sort((a, b) => a.data.order - b.data.order);
 const cards = await Promise.all(
   projects.map(async (p) => ({ p, img: p.data.cover ? await pic(p.data.cover, [480, 800]) : null })),
 );

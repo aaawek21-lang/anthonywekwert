@@ -11,6 +11,7 @@ tags: [Identity, Packaging, Motion]
 cover: ./cover.jpg
 coverAlt: Vita Lenta paper cups in deep red and charcoal with the VL monogram and olive branch
 
+layout: stack
 images:
   - video: ./film.mp4
     poster: ./film-poster.jpg
@@ -19,6 +20,9 @@ images:
     alt: Vita Lenta brand film, a walk through the brand guidelines
     title: Brand film
     caption: A one-minute walk through the brand guidelines.
+  - image: ./cover.jpg
+    alt: Vita Lenta paper cups in deep red and charcoal with the VL monogram and olive branch
+    title: Coffee cups
   - image: ./logo.jpg
     alt: Vita Lenta logo, a gondolier on an olive branch, in deep red on cream
     title: Logo

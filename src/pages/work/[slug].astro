@@ -1,16 +1,21 @@
 ---
 // A project page, one per folder in src/content/projects.
-// Order: hero (title, facts, cover), then whichever of these the project's index.md fills in,
-// numbered as they appear: Overview, The brief, Approach, The work (a React Bits Scroll Stack,
-// one piece per card, see src/components/WorkStack.tsx).
-// Then the next project and the shared contact close. Grounds alternate dark and light.
+// Order: hero (title, line, facts), then straight into The work on the same dark ground, then
+// whichever of Overview, The brief and Approach the project's index.md fills in, numbered as
+// they appear. Then the next project and the shared contact close. Grounds alternate after the work.
+//
+// The work is laid out the same way on every project: a piece marked wide: true gets a full row,
+// and the pieces between wide ones share rows of up to three (four split two and two).
+// Pieces in a row are sized to the same height, so nothing is cropped and the row fills the width.
+// A project with layout: stack shows its work as the React Bits Scroll Stack instead, one piece per card.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Site from '../../layouts/Site.astro';
 import { pic } from '../../lib/pic';
 import WorkStack, { type WorkPiece } from '../../components/WorkStack';
 
 export async function getStaticPaths() {
-  const all = (await getCollection('projects', ({ data }) => !data.hide)).sort((a, b) => a.data.order - b.data.order);
+  // Hidden projects still get a page in local preview (npm run dev), so you can check them before they go live.
+  const all = (await getCollection('projects', ({ data }) => import.meta.env.DEV || !data.hide)).sort((a, b) => a.data.order - b.data.order);
   return all.map((project, i) => ({
     params: { slug: project.id },
     props: { project, next: all[(i + 1) % all.length], prev: all[(i - 1 + all.length) % all.length] },
@@ -25,8 +30,6 @@ interface Props {
 const { project, next, prev } = Astro.props;
 const d = project.data;
 
-const cover = d.cover ? await pic(d.cover, [800, 1200, 1600, 2000]) : null;
-
 // Videos sit in the project folder like images; Vite copies each one into the build and gives its URL.
 const videoFiles = import.meta.glob<string>('/src/content/projects/**/*.{mp4,webm,mov}', { eager: true, query: '?url', import: 'default' });
 const videoUrl = (rel: string) => {
@@ -35,17 +38,46 @@ const videoUrl = (rel: string) => {
   return url;
 };
 
-const shots: WorkPiece[] = await Promise.all(
-  d.images.map(async (s): Promise<WorkPiece> => {
-    const text = { alt: s.alt, title: s.title, caption: s.caption };
+interface Piece {
+  kind: 'image' | 'video';
+  src: string;
+  srcset?: string;
+  ar: number; // width ÷ height
+  poster?: string;
+  loop?: boolean;
+  wide: boolean;
+  n: number;
+  alt: string;
+  title: string;
+  caption: string;
+}
+
+const shots: Piece[] = await Promise.all(
+  d.images.map(async (s, i): Promise<Piece> => {
+    const text = { alt: s.alt, title: s.title, caption: s.caption, wide: s.wide, n: i + 1 };
     if (s.image) {
-      const img = await pic(s.image, [800, 1200, 1600, 2000]);
+      const img = await pic(s.image, [800, 1200, 1600, 2000, 2400]);
       return { kind: 'image', src: img.src, srcset: img.srcset, ar: img.width / img.height, ...text };
     }
     const poster = s.poster ? (await pic(s.poster, [1600])).src : undefined;
     return { kind: 'video', src: videoUrl(s.video!), poster, loop: s.loop, ar: s.ratio, ...text };
   }),
 );
+const total = String(shots.length).padStart(2, '0');
+
+// Rows: each wide piece alone; runs of other pieces in threes (a leftover four goes two and two).
+const rows: Piece[][] = [];
+let run: Piece[] = [];
+const flush = () => {
+  while (run.length) {
+    const take = run.length === 4 ? 2 : Math.min(3, run.length);
+    rows.push(run.splice(0, take));
+  }
+};
+for (const s of shots) {
+  if (s.wide) { flush(); rows.push([s]); } else run.push(s);
+}
+flush();
 
 const facts = [
   ['Role', d.role],
@@ -55,15 +87,16 @@ const facts = [
 ].filter(([, v]) => v);
 
 // The sections this project has, in order, each with its number and ground.
-type Kind = 'overview' | 'brief' | 'approach' | 'work';
+// The work comes first and stays on the hero's dark ground; the rest alternate from there.
+type Kind = 'work' | 'overview' | 'brief' | 'approach';
 const kinds: Kind[] = [];
+if (shots.length) kinds.push('work');
 if (d.overview) kinds.push('overview');
 if (d.brief) kinds.push('brief');
 if (d.approach) kinds.push('approach');
-if (shots.length) kinds.push('work');
 const no = (k: Kind) => String(kinds.indexOf(k) + 1).padStart(2, '0');
-const ground = (k: Kind): 'light' | 'dark' => (kinds.indexOf(k) % 2 === 0 ? 'light' : 'dark');
-const nextGround: 'light' | 'dark' = kinds.length % 2 === 0 ? 'light' : 'dark';
+const ground = (k: Kind): 'light' | 'dark' => (kinds.indexOf(k) % 2 === 0 ? 'dark' : 'light');
+const nextGround: 'light' | 'dark' = kinds.length % 2 === 0 ? 'dark' : 'light';
 const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark';
 ---
 <Site title={`${d.title} by Anthony Wekwert`} description={d.summary} ground="dark" contactGround={contactGround}>
@@ -83,14 +116,45 @@ const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark'
         </dl>
       )}
     </div>
-    <div class="wrap ph__cover" style={cover ? `--ar: ${cover.width / cover.height}` : undefined}>
-      {cover ? (
-        <img src={cover.src} srcset={cover.srcset} sizes="(max-width: 767px) 90vw, 1320px" width={cover.width} height={cover.height} alt={d.coverAlt} fetchpriority="high" />
-      ) : (
-        <span class="t-small">Cover to come</span>
-      )}
-    </div>
   </section>
+
+  {shots.length > 0 && (
+    <section class={`cs cs--work g-${ground('work')}`} data-ground={ground('work')} aria-labelledby="wk-h">
+      <div class="wrap">
+        <p class="label"><i></i><span>{no('work')}</span> The work</p>
+        <h2 id="wk-h" class="vh">The work</h2>
+      </div>
+      {d.layout === 'stack' ? (
+        <WorkStack client:visible pieces={shots as WorkPiece[]} />
+      ) : (
+      <div class="wrap">
+        <div class="wgrid">
+          {rows.map((row) => (
+            <div class={`wrow wrow--${row.length}${row.length === 1 && row[0].ar < 1 ? ' wrow--tall' : ''}`}>
+              {row.map((p) => (
+                <figure class="wpiece" style={`--ar: ${p.ar}`}>
+                  <div class="wpiece__media">
+                    {p.kind === 'image' ? (
+                      <img src={p.src} srcset={p.srcset} sizes={row.length === 1 ? '(max-width: 767px) 92vw, 1320px' : `(max-width: 767px) 92vw, ${Math.round(1320 / row.length * 1.2)}px`} alt={p.alt} loading={p.n === 1 ? 'eager' : 'lazy'} fetchpriority={p.n === 1 ? 'high' : undefined} decoding="async" />
+                    ) : p.loop ? (
+                      <video src={p.src} poster={p.poster} muted loop playsinline preload="metadata" data-loop aria-label={p.alt} />
+                    ) : (
+                      <video src={p.src} poster={p.poster} controls playsinline preload="none" aria-label={p.alt} />
+                    )}
+                  </div>
+                  <figcaption class="wpiece__cap">
+                    <span class="wpiece__n">{String(p.n).padStart(2, '0')}<i>/{total}</i></span>
+                    <span><b>{p.title}</b>{p.caption && <span class="wpiece__c"> {p.caption}</span>}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      )}
+    </section>
+  )}
 
   {d.overview && (
     <section class={`cs pad g-${ground('overview')}`} data-ground={ground('overview')} aria-labelledby="ov-h">
@@ -134,16 +198,6 @@ const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark'
     </section>
   )}
 
-  {shots.length > 0 && (
-    <section class={`cs cs--work pad g-${ground('work')}`} data-ground={ground('work')} aria-labelledby="wk-h">
-      <div class="wrap">
-        <p class="label"><i></i><span>{no('work')}</span> The work</p>
-        <h2 id="wk-h" class="vh">The work</h2>
-      </div>
-      <WorkStack client:visible pieces={shots} />
-    </section>
-  )}
-
   <!-- Next project -->
   <section class={`nx pad g-${nextGround}`} data-ground={nextGround} aria-labelledby="nx-h">
     <div class="wrap">
@@ -161,24 +215,41 @@ const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark'
 </Site>
 
 <style is:global>
-  .ph { padding: 120px 0; }
+  .ph { padding: 120px 0 0; }
   .ph__top { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
   .ph__title { font-size: clamp(88px, 14vw, 240px); margin-top: 32px; line-height: .82; }
   .ph__line { margin-top: 24px; }
   .ph__facts { margin: 48px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; border-top: 1px solid var(--rule); padding-top: 20px; }
   .ph__facts dt { margin-bottom: 6px; }
   .ph__facts dd { margin: 0; font-size: 15px; }
-  /* The cover at its own shape, as wide as the page allows without running past about one screen tall */
-  .ph__cover { margin-top: 56px; aspect-ratio: var(--ar, 16 / 9); width: min(var(--edge), calc(82svh * var(--ar, 1.78))); margin-left: var(--gutter); background: var(--block-dark); display: grid; place-items: center; overflow: hidden; }
-  .ph__cover img { width: 100%; height: 100%; object-fit: cover; }
 
   .cs__split { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: start; }
   .cs__h { font-size: clamp(44px, 5vw, 80px); max-width: 14ch; }
   .cs__h--wide { max-width: 20ch; margin-bottom: 56px; }
   .cs__body { font-size: 18px; line-height: 1.6; color: var(--soft); padding-top: 60px; max-width: 40ch; }
 
-  /* The work: the Scroll Stack runs the full width of the section, cards on the panel color */
-  .cs--work { padding-bottom: 0; }
+  /* The work: right under the hero on the same ground. Rows fill the page width; pieces in a
+     row share one height (each grows by its width ÷ height), so nothing is cropped. */
+  .cs--work { padding: 96px 0 120px; }
+  /* Same ground as the hero: no dividing line, and a 1px overlap so the light page never shows through the seam */
+  .ph + .cs--work { border-top: 0; margin-top: -1px; padding-top: 97px; }
+  .wgrid { margin-top: 28px; display: flex; flex-direction: column; gap: 56px; }
+  .wrow { display: flex; gap: 24px; align-items: flex-start; }
+  .wpiece { margin: 0; flex: var(--ar) 1 0; min-width: 0; }
+  .wpiece__media { aspect-ratio: var(--ar); background: var(--panel); }
+  .wpiece__media img, .wpiece__media video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  /* A lone landscape piece runs the full width. A lone portrait one stops at about one screen tall,
+     left-aligned on the page edge. */
+  .wrow--1 .wpiece { flex: none; width: 100%; }
+  .wrow--tall .wpiece { width: min(100%, calc(86svh * var(--ar))); }
+  .wpiece__cap { display: flex; gap: 14px; align-items: baseline; margin-top: 12px; font-size: 15px; }
+  .wpiece__cap b { font-weight: 500; }
+  .wpiece__n { font-variant-numeric: tabular-nums; color: var(--soft); font-size: 13px; }
+  .wpiece__n i { font-style: normal; opacity: .6; }
+  .wpiece__c { color: var(--soft); }
+
+  /* layout: stack (the Scroll Stack, cards on the panel color) */
+  .cs--work:has(.wstack) { padding-bottom: 0; }
   .wstack { margin-top: 32px; color: inherit; }
   .wstack .scroll-stack-pin { padding: 0 var(--gutter); }
   .wcard { margin: 0; height: 100%; display: flex; flex-direction: column; background: var(--panel); }
@@ -197,11 +268,15 @@ const contactGround: 'light' | 'dark' = nextGround === 'dark' ? 'light' : 'dark'
   .nx__foot { margin-top: 96px; padding-top: 20px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 24px; }
 
   @media (max-width: 767px) {
-    .ph { padding: 96px 0 80px; }
+    .ph { padding: 96px 0 0; }
     .ph__facts { grid-template-columns: 1fr 1fr; }
-    .ph__cover { margin-top: 40px; width: var(--edge); }
     .cs__split { grid-template-columns: 1fr; gap: 24px; }
     .cs__body { padding-top: 0; }
+    /* Phones: one piece per row, each at full width */
+    .cs--work { padding: 72px 0 80px; }
+    .wgrid { gap: 40px; }
+    .wrow { flex-direction: column; gap: 40px; }
+    .wpiece, .wrow--1 .wpiece, .wrow--tall .wpiece { flex: none; width: 100%; }
     /* Phones: no stacking. The stack's inline sizes and motion are overridden, so the cards
        run down the page one after another, each card as tall as its piece. */
     .wstack { height: auto !important; }

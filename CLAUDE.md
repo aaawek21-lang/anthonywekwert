@@ -86,8 +86,7 @@ From his existing portfolio:
 
 From other projects:
 - **Alpha Sigma Phi MSU chapter logo** — phoenix lock-up, Instagram avatar icon
-- **Crunchy's** (East Lansing bar) campaign posters
-- **Spotify "Everywhere's a Venue"** — 3-poster brand campaign concept
+- **Nothing About It Was Natural** — Nike spec campaign (ADV 475), billboard + 3 posters
 - Fall 2026 ASP recruitment video — 35s vertical cut
 
 ## How to work with Anthony

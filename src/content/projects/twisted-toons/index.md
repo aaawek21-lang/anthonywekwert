@@ -12,6 +12,10 @@ cover: ./cover.jpg
 coverAlt: Three Twisted Toons cans in a row, Royal Peach, Lieut. Lemon and Cherry Bomb
 
 images:
+  - image: ./cover.jpg
+    wide: true
+    alt: Three Twisted Toons cans in a row, Royal Peach, Lieut. Lemon and Cherry Bomb
+    title: The lineup
   - image: ./lemon-ace.jpg
     alt: Lemon Ace can bursting out of a splash
     title: Lemon Ace
@@ -22,6 +26,7 @@ images:
     alt: Peach Panic can bursting out of a splash
     title: Peach Panic
   - image: ./lemon-ace-label.jpg
+    wide: true
     alt: Lemon Ace label laid flat beside the can, with flavor notes, nutrition facts and a backstory
     title: Lemon Ace label
     caption: The full wrap, laid flat.

@@ -46,7 +46,7 @@ The order in the file is the order on the page, reading down each column. Move t
 
 `order:` sets where the card sits in the Work section.
 
-With three or fewer projects showing, the cards sit side by side. At four or more, the Work section switches to the sideways scroll on its own. Crunchy's, Spotify and Alpha Sigma Phi are already set up with `hide: true`, waiting for their images.
+With three or fewer projects showing, the cards sit side by side. At four or more, the Work section switches to the sideways scroll on its own. Nothing About It Was Natural is set up with `hide: true` while its images get finished.
 
 On the project page, everything under `images:` goes in a grid. Each row shares one height and every piece keeps its own shape, so nothing gets cropped. `title` and `caption` show under the piece; leave them out and you just get the picture. Add `wide: true` to give a piece a row of its own.
 

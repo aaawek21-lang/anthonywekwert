@@ -31,6 +31,8 @@ const projects = defineCollection({
       tools: z.string().default(''),
       year: z.string().default(''),
       tags: z.array(z.string()).default([]),
+      // How the work shows on the page: grid (rows, the default) or stack (the Scroll Stack, one card each).
+      layout: z.enum(['grid', 'stack']).default('grid'),
       cover: image().optional(),
       coverAlt: z.string().default(''),
       overview: z.object({ headline: z.string(), body: z.string() }).optional(),
